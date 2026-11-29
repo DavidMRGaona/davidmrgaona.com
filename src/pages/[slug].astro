@@ -1,5 +1,8 @@
 ---
 import { render } from 'astro:content'
+import Layout from '../layouts/Layout.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { postSeo } from '../lib/page-props.ts'
 import { getPostDetails } from '../lib/posts.ts'
 import type { PostDetail } from '../lib/posts.ts'
 
@@ -14,37 +17,42 @@ export async function getStaticPaths() {
   }))
 }
 
-const { detail } = Astro.props
-const { post, excerpt, entry } = detail
+const { post, excerpt, entry } = Astro.props.detail
 const { Content } = await render(entry)
+const categories = await getSidebarCategories()
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{post.title} | davidmrgaona.com</title>
-    <meta name="description" content={post.description ?? excerpt} />
-  </head>
-  <body>
-    <article>
-      <h1>{post.title}</h1>
-      {post.tags.length > 0 && (
-        <div class="tags">
-          {post.tags.map((tag) => (
-            <a href={tag.url}>{tag.name}</a>
-          ))}
+<Layout seo={postSeo(post, excerpt)} categories={categories}>
+  <article>
+    <header>
+      <div class="container">
+        <h1>{post.title}</h1>
+        <div class="post-meta">
+          {post.tags.length > 0 && (
+            <div class="tags">
+              {post.tags.map((tag) => (
+                <a href={tag.url} class={`tag-${tag.name}`}>
+                  {tag.name}
+                </a>
+              ))}
+            </div>
+          )}
+          <div class="post-details">
+            Escrito por <a href="/me/">David M. Ramos Gaona</a> el{' '}
+            <time>{post.dateLong}</time>
+          </div>
         </div>
-      )}
-      <div class="post-details">
-        Escrito por <a href="/me/">David M. Ramos Gaona</a> el
-        <time>{post.dateLong}</time>
+        {post.description && <p class="description">{post.description}</p>}
       </div>
-      {post.description && <p class="description">{post.description}</p>}
-      <div id={post.url} class="container">
-        <Content />
-      </div>
-    </article>
-  </body>
-</html>
+    </header>
+
+    <div id={post.url} class="container">
+      <Content />
+    </div>
+  </article>
+
+  <section id="comments" class="comments container">
+    <h2>Comments</h2>
+    <div></div>
+  </section>
+</Layout>

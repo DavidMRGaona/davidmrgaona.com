@@ -1,32 +1,44 @@
 ---
-import { getPostsByYear } from '../lib/posts.ts'
+import searchIcon from '../assets/nav-search.png'
+import Layout from '../layouts/Layout.astro'
+import Posts from '../components/Posts.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo, toPostItems } from '../lib/page-props.ts'
+import { getPosts } from '../lib/posts.ts'
 
-const years = await getPostsByYear()
+const categories = await getSidebarCategories()
+const posts = toPostItems(await getPosts())
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Artículos | davidmrgaona.com</title>
-  </head>
-  <body>
-    <main>
-      <h1>Artículos</h1>
-      {years.map(({ year, items }) => (
+<Layout seo={pageSeo('Artículos')} categories={categories}>
+  <article class="blog-page">
+    <header>
+      <div class="container">
+        <h1>Artículos</h1>
+        <p class="description">
+          Tutoriales, artículos técnicos, snippets, materiales de referencia y
+          todos los recursos relacionados con el desarrollo que he escrito. Mira{' '}
+          <a href="/notes/">Notas</a> para todo lo demás.
+        </p>
+      </div>
+    </header>
+
+    <section>
+      <div class="container">
+        <div class="search-bar">
+          <input
+            id="search"
+            type="search"
+            class="search-input"
+            placeholder="Comienza a escribir para buscar..."
+            value=""
+          />
+          <img class="search-icon" src={searchIcon.src} alt="Buscar" />
+        </div>
         <section>
-          <h2>{year}</h2>
-          <ul>
-            {items.map((post) => (
-              <li>
-                <a href={post.url}>{post.title}</a>
-                <time>{post.dateShort}</time>
-              </li>
-            ))}
-          </ul>
+          <Posts posts={posts} showYears />
         </section>
-      ))}
-    </main>
-  </body>
-</html>
+      </div>
+    </section>
+  </article>
+</Layout>

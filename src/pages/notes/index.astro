@@ -1,32 +1,27 @@
 ---
-import { getNotesByYear } from '../../lib/posts.ts'
+import Layout from '../../layouts/Layout.astro'
+import Posts from '../../components/Posts.astro'
+import { pageSeo, toPostItems } from '../../lib/page-props.ts'
+import { getNotes } from '../../lib/posts.ts'
 
-const years = await getNotesByYear()
+const notes = toPostItems(await getNotes())
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Notes | davidmrgaona.com</title>
-  </head>
-  <body>
-    <main>
-      <h1>Notes</h1>
-      {years.map(({ year, items }) => (
-        <section>
-          <h2>{year}</h2>
-          <ul>
-            {items.map((note) => (
-              <li>
-                <a href={note.url}>{note.title}</a>
-                <time>{note.dateShort}</time>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </main>
-  </body>
-</html>
+<Layout seo={pageSeo('Notes')}>
+  <article class="blog-page">
+    <header>
+      <div class="container">
+        <h1>Notes</h1>
+        <p class="description">
+          Notas, reflexiones y cualquier otra cosa que quiera escribir.
+        </p>
+      </div>
+    </header>
+
+    <section>
+      <div class="container">
+        <Posts posts={notes} showYears />
+      </div>
+    </section>
+  </article>
+</Layout>

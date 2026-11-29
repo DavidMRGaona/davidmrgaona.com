@@ -1,25 +1,26 @@
 ---
 import { render } from 'astro:content'
+import Layout from '../layouts/Layout.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo } from '../lib/page-props.ts'
 import { getPage } from '../lib/posts.ts'
 
+const categories = await getSidebarCategories()
 const page = await getPage('me')
 const { Content } = await render(page.entry)
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{page.title} | davidmrgaona.com</title>
-  </head>
-  <body>
-    <article id={page.id}>
-      <h1>{page.title}</h1>
-      {page.description && <p>{page.description}</p>}
-      <section class="container">
-        <Content />
-      </section>
-    </article>
-  </body>
-</html>
+<Layout seo={pageSeo(page.title)} categories={categories}>
+  <article id={page.id}>
+    <header>
+      <div class="container" style="padding-bottom:0">
+        <h1>{page.title}</h1>
+        <p class="description">{page.description}</p>
+      </div>
+    </header>
+
+    <section class="container">
+      <Content />
+    </section>
+  </article>
+</Layout>

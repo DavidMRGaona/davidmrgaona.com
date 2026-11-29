@@ -1,16 +1,66 @@
 ---
+import Layout from '../layouts/Layout.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo } from '../lib/page-props.ts'
+
+const categories = await getSidebarCategories()
+
+interface Project {
+  name: string
+  slug: string
+  tagline: string
+  url?: string
+}
+
+const projectsList: Project[] = [
+  {
+    name: 'davidmrgaona.com',
+    slug: 'davidmrgaona.com',
+    tagline: 'El origen de esta web.',
+    url: 'https://davidmrgaona.com',
+  },
+  {
+    name: 'Mi blockchain',
+    slug: 'my-blockchain',
+    tagline: 'POC de una blockchain en Python.',
+  },
+]
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Proyectos | davidmrgaona.com</title>
-  </head>
-  <body>
-    <main>
-      <h1>Projects</h1>
-    </main>
-  </body>
-</html>
+<Layout seo={pageSeo('Proyectos')} categories={categories}>
+  <article>
+    <header>
+      <div class="container">
+        <h1>Projects</h1>
+        <p class="description">
+          Algunos de mis proyectos destacados de código abierto. Míralos todos{' '}
+          <a href="https://github.com/davidmrgaona">en GitHub</a>.
+        </p>
+      </div>
+    </header>
+
+    <section class="projects large container">
+      {projectsList.map((project) => (
+        <div class="project" data-repo={project.slug}>
+          <h2>{project.name}</h2>
+          <div class="links tags">
+            <a
+              href={`https://github.com/davidmrgaona/${project.slug}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Código
+            </a>
+            {project.url && (
+              <a href={project.url} target="_blank" rel="noreferrer">
+                Demo
+              </a>
+            )}
+          </div>
+          <p class="description">{project.tagline}</p>
+          <div class="stars"></div>
+        </div>
+      ))}
+    </section>
+  </article>
+</Layout>

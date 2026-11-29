@@ -1,29 +1,103 @@
 ---
+import github from '../assets/nav-github.png'
+import Layout from '../layouts/Layout.astro'
+import Posts from '../components/Posts.astro'
+import { isActive } from '../components/route'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { homeSeo, toPostItems } from '../lib/page-props.ts'
 import { getLatestPosts } from '../lib/posts.ts'
 
-const latest = await getLatestPosts(5)
+const categories = await getSidebarCategories()
+const latest = toPostItems(await getLatestPosts(5))
+
+const madeWithLinks = [
+  { url: '/', label: 'Home', description: 'Home' },
+  {
+    url: '/blog/',
+    label: 'Artículos',
+    description:
+      'Tutoriales, artículos técnicos, snippets y materiales de referencia.',
+  },
+  {
+    url: '/notes/',
+    label: 'Notas',
+    description: 'Cualquier otra cosa que quiera escribir',
+  },
+  {
+    url: '/projects/',
+    label: 'Proyectos',
+    description: 'Algunos de mis proyectos destacados de código abierto',
+  },
+  {
+    url: '/me/',
+    label: 'Sobre mí',
+    description: 'Un poco sobre mí, enlaces para conectar, entrevistas, etc.',
+  },
+]
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>davidmrgaona.com</title>
-  </head>
-  <body>
-    <main>
-      <h1>davidmrgaona.com</h1>
-      <h2>Últimos artículos</h2>
+<Layout seo={homeSeo()} categories={categories}>
+  <article class="hero">
+    <header>
+      <div class="container">
+        <h1>Ey, soy David.</h1>
+        <p class="subtitle small">
+          Soy <strong>desarrollador web</strong> en <strong>Toledo</strong>. Me
+          encanta compartir <a href="/blog/">mi conocimiento</a>. Esta web es mi
+          pequeño espacio — un compendio de cosas que he ido aprendiendo a lo
+          largo de los años.
+        </p>
+        <p class="hero-buttons">
+          <a href="https://github.com/davidmrgaona" class="button icon-button">
+            <img src={github.src} alt="GitHub" />0 Seguidores en Github
+          </a>
+        </p>
+      </div>
+    </header>
+
+    <div class="container">
+      <h2 class="flex-header">
+        <span>Últimos artículos</span> <a href="/blog/">Ver todos</a>
+      </h2>
+      <Posts posts={latest} />
+
+      <h2>Sitemap</h2>
+
       <ul>
-        {latest.map((post) => (
-          <li>
-            <a href={post.url}>{post.title}</a>
-            <time>{post.dateShort}</time>
-          </li>
-        ))}
+        {madeWithLinks.map((link) => {
+          const active = isActive(Astro.url.pathname, link.url)
+          return (
+            <li>
+              <a
+                href={link.url}
+                class={active ? '' : undefined}
+                aria-current={active ? 'page' : undefined}
+              >
+                {link.label}
+              </a>{' '}
+              - {link.description}
+            </li>
+          )
+        })}
+        <li>
+          <strong>Enlaces</strong>
+          <ul>
+            <li>
+              <a href="https://github.com/davidmrgaona">GitHub</a> - Proyectos
+              de código abierto
+            </li>
+            <li>
+              <a href="https://twitter.com/davidmrgaona">Twitter</a> -
+              Pensamientos aleatorios
+            </li>
+            <li>
+              <a href="/rss.xml" target="_blank" rel="noopener noreferrer">
+                RSS feed
+              </a>
+            </li>
+          </ul>
+        </li>
       </ul>
-      <a href="/blog/">Ver todos</a>
-    </main>
-  </body>
-</html>
+    </div>
+  </article>
+</Layout>
