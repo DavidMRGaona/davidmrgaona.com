@@ -530,7 +530,7 @@ async function utterances(page: Page) {
 for (const [theme, expected] of [
   ['dark', 'github-dark'],
   ['light', 'github-light'],
-  [null, 'github-light'],
+  [null, 'github-dark'],
 ] as const) {
   test(`utterances: un único script con tema ${expected} (theme guardado: ${theme})`, async ({ browser }) => {
     const o = await open(browser, POST, { theme })
@@ -567,7 +567,7 @@ test('utterances: sigue siendo uno tras recargar', async ({ browser }) => {
   expect((await utterances(o.page)).total).toBe(1)
 })
 
-test('utterances: con localStorage inaccesible se usa el tema claro y no hay errores', async ({ browser }) => {
+test('utterances: con localStorage inaccesible se usa el tema activo (oscuro) y no hay errores', async ({ browser }) => {
   const context = await browser.newContext(contextOptions(DEFAULT_WIDTH, VIEWPORT_HEIGHT))
   await installNetworkRules(context)
   await context.addInitScript(() => {
@@ -585,8 +585,56 @@ test('utterances: con localStorage inaccesible se usa el tema claro y no hay err
   await page.waitForTimeout(300)
   const found = await utterances(page)
   expect(found.total).toBe(1)
-  expect(found.attrs?.['theme']).toBe('github-light')
+  expect(found.attrs?.['theme']).toBe('github-dark')
   expect(errors).toEqual([])
+})
+
+/** Instala un iframe simulado del widget que registra los mensajes recibidos. */
+async function fakeUtterancesFrame(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe')
+    frame.className = 'utterances-frame'
+    document.querySelector('section#comments > div')?.appendChild(frame)
+    const messages: unknown[][] = []
+    const target = frame.contentWindow as unknown as { postMessage: (...args: unknown[]) => void }
+    target.postMessage = (...args: unknown[]) => {
+      messages.push(args)
+    }
+    ;(window as unknown as { __utterancesMessages: unknown[][] }).__utterancesMessages = messages
+  })
+}
+
+const sentMessages = (page: Page): Promise<unknown[][]> =>
+  page.evaluate(() => (window as unknown as { __utterancesMessages: unknown[][] }).__utterancesMessages)
+
+test('utterances: al conmutar el tema envía set-theme al iframe sin recargar el widget', async ({ browser }) => {
+  const o = await open(browser, POST, { theme: 'dark' })
+  await o.page.waitForTimeout(300)
+  await fakeUtterancesFrame(o.page)
+  const toggle = o.page.locator('button.theme-switcher')
+
+  await toggle.click()
+  await expect.poll(() => sentMessages(o.page)).toEqual([[{ type: 'set-theme', theme: 'github-light' }, 'https://utteranc.es']])
+  await toggle.click()
+  await expect
+    .poll(() => sentMessages(o.page))
+    .toEqual([
+      [{ type: 'set-theme', theme: 'github-light' }, 'https://utteranc.es'],
+      [{ type: 'set-theme', theme: 'github-dark' }, 'https://utteranc.es'],
+    ])
+  expect((await utterances(o.page)).total).toBe(1)
+  expect(o.pageErrors).toEqual([])
+})
+
+test('utterances: sin valor guardado, al conmutar desde el tema oscuro por defecto el widget pasa a claro', async ({
+  browser,
+}) => {
+  const o = await open(browser, POST, { theme: null })
+  await o.page.waitForTimeout(300)
+  expect((await utterances(o.page)).attrs?.['theme']).toBe('github-dark')
+  await fakeUtterancesFrame(o.page)
+  await o.page.locator('button.theme-switcher').click()
+  await expect.poll(() => sentMessages(o.page)).toEqual([[{ type: 'set-theme', theme: 'github-light' }, 'https://utteranc.es']])
 })
 
 // ---------------------------------------------------------------------------
