@@ -1,0 +1,48 @@
+---
+import searchIcon from '../assets/nav-search.png'
+import Layout from '../layouts/Layout.astro'
+import Posts from '../components/Posts.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo, toPostItems } from '../lib/page-props.ts'
+import { getPosts } from '../lib/posts.ts'
+
+const categories = await getSidebarCategories()
+const posts = toPostItems(await getPosts())
+---
+
+<Layout seo={pageSeo('Artículos')} categories={categories}>
+  <article class="blog-page">
+    <header>
+      <div class="container">
+        <h1>Artículos</h1>
+        <p class="description">
+          Tutoriales, artículos técnicos, snippets, materiales de referencia y
+          todos los recursos relacionados con el desarrollo que he escrito. Mira{' '}
+          <a href="/notes/">Notas</a> para todo lo demás.
+        </p>
+      </div>
+    </header>
+
+    <section>
+      <div class="container">
+        <div class="search-bar">
+          <input
+            id="search"
+            type="search"
+            class="search-input"
+            placeholder="Comienza a escribir para buscar..."
+            value=""
+          />
+          <img class="search-icon" src={searchIcon.src} alt="Buscar" />
+        </div>
+        <section>
+          <Posts posts={posts} showYears />
+        </section>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  import '../scripts/search.ts'
+</script>

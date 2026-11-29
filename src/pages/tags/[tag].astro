@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Posts from '../../components/Posts.astro'
+import { getSidebarCategories } from '../../lib/layout-data.ts'
+import { tagSeo, toPostItems } from '../../lib/page-props.ts'
+import { postsFoundMessage } from '../../lib/post-model.ts'
+import { getTagPages } from '../../lib/posts.ts'
+import type { TermPage } from '../../lib/posts.ts'
+
+interface Props {
+  page: TermPage
+}
+
+export async function getStaticPaths() {
+  return (await getTagPages()).map((page) => ({
+    params: { tag: page.term.slug },
+    props: { page },
+  }))
+}
+
+const { term, posts, count } = Astro.props.page
+const categories = await getSidebarCategories()
+---
+
+<Layout seo={tagSeo(term.name)} categories={categories}>
+  <article>
+    <header>
+      <div class="container">
+        <h1>
+          <span class="deemphasized">Posts etiquetados:</span>{' '}
+          <span class="primary-underline">{term.name}</span>
+        </h1>
+        <p class="description">
+          <span class="count">{count}</span>
+          {postsFoundMessage(count)}
+        </p>
+      </div>
+    </header>
+
+    <section class="container">
+      <Posts posts={toPostItems(posts)} />
+    </section>
+  </article>
+</Layout>

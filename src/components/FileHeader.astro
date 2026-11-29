@@ -1,0 +1,43 @@
+---
+import moon from '../assets/moon.png'
+import sun from '../assets/sun.png'
+import Colors from './Colors.astro'
+import Hamburger from './icons/Hamburger.astro'
+import { hasSidebar, isActive } from './route'
+
+interface Props {
+  /** Ruta actual (`Astro.url.pathname`). */
+  pathname: string
+}
+
+const { pathname } = Astro.props
+const homeActive = isActive(pathname, '/')
+---
+
+<header class="file-header">
+  {hasSidebar(pathname) && (
+    <button class="desktop-only" title="Collapse Sidebar">
+      <Hamburger />
+    </button>
+  )}
+  <a href="/" class="file" aria-current={homeActive ? 'page' : undefined}>
+    <span>DavidMRGaona.com</span>
+  </a>
+  <div class="toolbar">
+    <Colors />
+    <button class="theme-switcher">
+      <span>Dark</span>
+      <img
+        src={moon.src}
+        alt="Theme"
+        data-moon-src={moon.src}
+        data-sun-src={sun.src}
+      />
+    </button>
+  </div>
+</header>
+
+<script>
+  import '../scripts/theme.ts'
+  import '../scripts/collapse.ts'
+</script>

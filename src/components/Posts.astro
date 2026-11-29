@@ -1,0 +1,48 @@
+---
+import Post from './Post.astro'
+import type { PostItem } from './types'
+
+interface Props {
+  posts: PostItem[]
+  /** Agrupa por año (secciones con `h2`), años en orden descendente. */
+  showYears?: boolean
+}
+
+const { posts, showYears = false } = Astro.props
+
+function yearOf(post: PostItem): string {
+  return (
+    post.dateLong?.split(', ')[1] ?? post.dateIso?.slice(0, 4) ?? 'undefined'
+  )
+}
+
+const groups = new Map<string, PostItem[]>()
+for (const post of posts) {
+  const year = yearOf(post)
+  groups.set(year, [...(groups.get(year) ?? []), post])
+}
+const years = [...groups.keys()].sort((a, b) => Number(b) - Number(a))
+---
+
+{showYears ? (
+  years.map((year) => (
+    <section>
+      <h2>{year}</h2>
+      <div class="posts">
+        {groups.get(year)?.map((post) => (
+          <Post post={post} />
+        ))}
+      </div>
+    </section>
+  ))
+) : (
+  <div class="posts">
+    {posts.map((post) => (
+      <Post post={post} />
+    ))}
+  </div>
+)}
+
+<script>
+  import '../scripts/badge.ts'
+</script>

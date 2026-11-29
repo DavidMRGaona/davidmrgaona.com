@@ -1,0 +1,13 @@
+/*
+ * Hoja de estilos de captura de página completa.
+ *
+ * Los elementos con position: fixed (marcados con data-qa-fixed por
+ * markFixedElements) se ocultan solo durante la captura. visibility: hidden no
+ * altera el layout: son elementos fuera de flujo, y el resto del contenido ya
+ * reserva el espacio que ocupan. Así la captura completa muestra todo el
+ * contenido sin franjas tapadas, y la captura del viewport inicial (sin esta
+ * hoja) compara los elementos fijos en su posición real.
+ */
+[data-qa-fixed] {
+  visibility: hidden !important;
+}

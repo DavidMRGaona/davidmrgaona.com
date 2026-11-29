@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo } from '../lib/page-props.ts'
+
+const categories = await getSidebarCategories()
+---
+
+<Layout seo={pageSeo('404')} categories={categories}>
+  <article>
+    <header>
+      <div class="container">
+        <h1>404</h1>
+        <p class="description">Esto probablemente sea un error.</p>
+      </div>
+    </header>
+
+    <section>
+      <div class="container">
+        <img src="/logo.png" alt="Logo" class="not-found-image" />
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  import '../scripts/not-found.ts'
+</script>

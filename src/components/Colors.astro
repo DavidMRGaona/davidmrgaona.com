@@ -1,0 +1,28 @@
+---
+import { palette } from '../config/colors'
+
+// Estado inicial: color activo "Indigo" (el primero de la paleta). El color
+// guardado y el desplegable los gestiona `src/scripts/colors.ts`.
+const [active, ...others] = palette
+---
+
+<button class="colors">
+  <span>{active?.name}</span>
+  <div class="color">
+    <span style={`background:${active?.color}`}></span>
+  </div>
+  <div class="colors-dropdown">
+    {others.map((item) => (
+      <div class="color-selection">
+        <span>{item.name}</span>
+        <div class="color">
+          <span style={`background:${item.color}`} />
+        </div>
+      </div>
+    ))}
+  </div>
+</button>
+
+<script>
+  import '../scripts/colors.ts'
+</script>

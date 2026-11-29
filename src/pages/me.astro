@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content'
+import Layout from '../layouts/Layout.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo } from '../lib/page-props.ts'
+import { getPage } from '../lib/posts.ts'
+
+const categories = await getSidebarCategories()
+const page = await getPage('me')
+const { Content } = await render(page.entry)
+---
+
+<Layout seo={pageSeo(page.title)} categories={categories}>
+  <article id={page.id}>
+    <header>
+      <div class="container" style="padding-bottom:0">
+        <h1>{page.title}</h1>
+        <p class="description">{page.description}</p>
+      </div>
+    </header>
+
+    <section class="container">
+      <Content />
+    </section>
+  </article>
+</Layout>

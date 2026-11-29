@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content'
+import Layout from '../../layouts/Layout.astro'
+import { pageSeo } from '../../lib/page-props.ts'
+import { getNoteDetails } from '../../lib/posts.ts'
+import type { NoteDetail } from '../../lib/posts.ts'
+
+interface Props {
+  detail: NoteDetail
+}
+
+export async function getStaticPaths() {
+  return (await getNoteDetails()).map((detail) => ({
+    params: { slug: detail.note.id },
+    props: { detail },
+  }))
+}
+
+const { note, entry } = Astro.props.detail
+const { Content } = await render(entry)
+---
+
+<Layout seo={pageSeo(note.title)}>
+  <article id={note.id}>
+    <header>
+      <div class="container" style="padding-bottom:0">
+        <p>
+          <a href="/notes/">Volver a las Notas</a>
+        </p>
+        <h1>{note.title}</h1>
+        <div class="post-details">
+          Escrito por <a href="/me/">David M. Ramos Gaona</a> el{' '}
+          <time>{note.dateLong}</time>
+        </div>
+      </div>
+    </header>
+
+    <section class="container">
+      <Content />
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="divider"></div>
+        <p>
+          ¿Algún comentario? Siéntete libre de{' '}
+          <a href="mailto:hello[at]davidmrgaona[dot]com">escribirme</a>.
+        </p>
+        <p>
+          <a href="/notes/">Volver a las Notas</a>
+        </p>
+      </div>
+    </section>
+  </article>
+</Layout>

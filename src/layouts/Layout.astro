@@ -1,0 +1,84 @@
+---
+// Orden de la cascada (plan, 3.5): 1 prism-line-numbers, 2 style,
+// 3 new-moon, 4 light-theme.
+import '../styles/prism-line-numbers.css'
+import '../styles/style.css'
+import '../styles/new-moon.css'
+import '../styles/light-theme.css'
+
+import { siteConfig } from '../config/site'
+import FileHeader from '../components/FileHeader.astro'
+import Footer from '../components/Footer.astro'
+import Nav from '../components/Nav.astro'
+import Seo from '../components/Seo.astro'
+import Sidebar from '../components/Sidebar.astro'
+import { hasSidebar } from '../components/route'
+import categoriesState from '../scripts/inline/categories-state.js?raw'
+import footerState from '../scripts/inline/footer-state.js?raw'
+import headTheme from '../scripts/inline/head-theme.js?raw'
+import shellState from '../scripts/inline/shell-state.js?raw'
+import switcherState from '../scripts/inline/switcher-state.js?raw'
+import type { SeoProps, SidebarCategory } from '../components/types'
+
+interface Props {
+  /** Datos del `<head>` (título, descripción y, en posts, `post`). */
+  seo?: SeoProps
+  /** Árbol de la barra lateral; se ignora en rutas sin barra lateral. */
+  categories?: SidebarCategory[]
+  /** Ruta actual; por defecto `Astro.url.pathname`. */
+  pathname?: string
+}
+
+const { seo = {}, categories = [], pathname = Astro.url.pathname } = Astro.props
+
+const withSidebar = hasSidebar(pathname)
+// Estado inicial de React: tema oscuro, sin `collapsed`.
+const themeClass = withSidebar ? 'theme dark' : 'theme dark no-sidebar'
+const appleIconSizes = [48, 72, 96, 144, 192, 256, 384, 512]
+---
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta name="theme-color" content={siteConfig.themeColor} />
+    <Seo {...seo} />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous" />
+    {appleIconSizes.map((size) => (
+      <link
+        rel="apple-touch-icon"
+        sizes={`${size}x${size}`}
+        href={`/icons/icon-${size}x${size}.png`}
+      />
+    ))}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={siteConfig.feedTitle}
+      href="/rss.xml"
+    />
+    <script is:inline set:html={headTheme} />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class={themeClass}>
+      <script is:inline set:html={shellState} />
+      <Nav pathname={pathname} />
+      {withSidebar && <Sidebar pathname={pathname} categories={categories} />}
+      {withSidebar && <script is:inline set:html={categoriesState} />}
+      <FileHeader pathname={pathname} />
+      <script is:inline set:html={switcherState} />
+      <main>
+        <slot />
+      </main>
+      <Footer />
+      <script is:inline set:html={footerState} />
+    </div>
+  </body>
+</html>

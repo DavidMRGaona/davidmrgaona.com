@@ -1,0 +1,27 @@
+{
+  "name": "qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arnés de referencia visual y de comportamiento (capturas, DOM, estilos computados)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "golden:fonts": "tsx scripts/record-fonts.ts",
+    "golden:capture": "TARGET=gatsby playwright test tests/capture.spec.ts --update-snapshots",
+    "golden:dom": "TARGET=gatsby playwright test tests/dom.spec.ts",
+    "golden:behavior": "TARGET=gatsby playwright test tests/behavior.spec.ts",
+    "golden:urls": "tsx scripts/build-urls.ts",
+    "golden:manifest": "tsx scripts/build-manifest.ts",
+    "check:gatsby": "TARGET=gatsby playwright test tests/capture.spec.ts",
+    "check:astro": "TARGET=astro playwright test tests/capture.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.0.0",
+    "@types/pngjs": "6.0.5",
+    "pixelmatch": "7.1.0",
+    "pngjs": "7.0.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,23 @@
+---
+interface Props {
+  /** `right` (cerrada) gira el icono -90 grados con estilo en línea. */
+  position?: 'down' | 'right'
+}
+
+const { position = 'down' } = Astro.props
+---
+
+<svg
+  width="10"
+  height="5"
+  viewBox="-2.5 -5 75 60"
+  preserveAspectRatio="none"
+  style={position === 'right' ? 'transform:rotate(-90deg)' : ''}
+>
+  <path
+    d="M0,0 l35,50 l35,-50"
+    fill="none"
+    stroke-linecap="round"
+    stroke-width="5"
+  ></path>
+</svg>
