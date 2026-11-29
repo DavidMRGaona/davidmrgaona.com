@@ -1,4 +1,7 @@
 ---
+import { getLatestPosts } from '../lib/posts.ts'
+
+const latest = await getLatestPosts(5)
 ---
 
 <!doctype html>
@@ -9,6 +12,18 @@
     <title>davidmrgaona.com</title>
   </head>
   <body>
-    <h1>davidmrgaona.com</h1>
+    <main>
+      <h1>davidmrgaona.com</h1>
+      <h2>Últimos artículos</h2>
+      <ul>
+        {latest.map((post) => (
+          <li>
+            <a href={post.url}>{post.title}</a>
+            <time>{post.dateShort}</time>
+          </li>
+        ))}
+      </ul>
+      <a href="/blog/">Ver todos</a>
+    </main>
   </body>
 </html>

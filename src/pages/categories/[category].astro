@@ -1,0 +1,44 @@
+---
+import { getCategoryPages } from '../../lib/posts.ts'
+import { postsFoundMessage } from '../../lib/post-model.ts'
+import type { TermPage } from '../../lib/posts.ts'
+
+interface Props {
+  page: TermPage
+}
+
+export async function getStaticPaths() {
+  return (await getCategoryPages()).map((page) => ({
+    params: { category: page.term.slug },
+    props: { page },
+  }))
+}
+
+const { term, posts, count } = Astro.props.page
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{term.name} | davidmrgaona.com</title>
+  </head>
+  <body>
+    <article>
+      <h1>{term.name}</h1>
+      <p class="description">
+        <span class="count">{count}</span>
+        {postsFoundMessage(count)}
+      </p>
+      <ul>
+        {posts.map((post) => (
+          <li>
+            <a href={post.url}>{post.title}</a>
+            <time>{post.dateShort}</time>
+          </li>
+        ))}
+      </ul>
+    </article>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+---
+import { render } from 'astro:content'
+import { getPostDetails } from '../lib/posts.ts'
+import type { PostDetail } from '../lib/posts.ts'
+
+interface Props {
+  detail: PostDetail
+}
+
+export async function getStaticPaths() {
+  return (await getPostDetails()).map((detail) => ({
+    params: { slug: detail.post.id },
+    props: { detail },
+  }))
+}
+
+const { detail } = Astro.props
+const { post, excerpt, entry } = detail
+const { Content } = await render(entry)
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{post.title} | davidmrgaona.com</title>
+    <meta name="description" content={post.description ?? excerpt} />
+  </head>
+  <body>
+    <article>
+      <h1>{post.title}</h1>
+      {post.tags.length > 0 && (
+        <div class="tags">
+          {post.tags.map((tag) => (
+            <a href={tag.url}>{tag.name}</a>
+          ))}
+        </div>
+      )}
+      <div class="post-details">
+        Escrito por <a href="/me/">David M. Ramos Gaona</a> el
+        <time>{post.dateLong}</time>
+      </div>
+      {post.description && <p class="description">{post.description}</p>}
+      <div id={post.url} class="container">
+        <Content />
+      </div>
+    </article>
+  </body>
+</html>

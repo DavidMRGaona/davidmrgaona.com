@@ -1,0 +1,46 @@
+---
+import { render } from 'astro:content'
+import { getNoteDetails } from '../../lib/posts.ts'
+import type { NoteDetail } from '../../lib/posts.ts'
+
+interface Props {
+  detail: NoteDetail
+}
+
+export async function getStaticPaths() {
+  return (await getNoteDetails()).map((detail) => ({
+    params: { slug: detail.note.id },
+    props: { detail },
+  }))
+}
+
+const { note, entry } = Astro.props.detail
+const { Content } = await render(entry)
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{note.title} | davidmrgaona.com</title>
+  </head>
+  <body>
+    <article id={note.id}>
+      <p>
+        <a href="/notes/">Volver a las Notas</a>
+      </p>
+      <h1>{note.title}</h1>
+      <div class="post-details">
+        Escrito por <a href="/me/">David M. Ramos Gaona</a> el
+        <time>{note.dateLong}</time>
+      </div>
+      <section class="container">
+        <Content />
+      </section>
+      <p>
+        <a href="/notes/">Volver a las Notas</a>
+      </p>
+    </article>
+  </body>
+</html>

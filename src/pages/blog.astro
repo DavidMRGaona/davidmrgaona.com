@@ -1,0 +1,32 @@
+---
+import { getPostsByYear } from '../lib/posts.ts'
+
+const years = await getPostsByYear()
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Artículos | davidmrgaona.com</title>
+  </head>
+  <body>
+    <main>
+      <h1>Artículos</h1>
+      {years.map(({ year, items }) => (
+        <section>
+          <h2>{year}</h2>
+          <ul>
+            {items.map((post) => (
+              <li>
+                <a href={post.url}>{post.title}</a>
+                <time>{post.dateShort}</time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+# Slugs de tags y categorias con acentos: URL antigua -> URL nueva (301).
+# Cada regla en dos formas (con y sin barra final).
+/tags/din-mica-de-equipo/ /tags/dinamica-de-equipo/ 301
+/tags/din-mica-de-equipo /tags/dinamica-de-equipo/ 301
+/tags/dise-o-de-sistemas/ /tags/diseno-de-sistemas/ 301
+/tags/dise-o-de-sistemas /tags/diseno-de-sistemas/ 301
+/tags/gesti-n-de-proyectos/ /tags/gestion-de-proyectos/ 301
+/tags/gesti-n-de-proyectos /tags/gestion-de-proyectos/ 301
+/tags/git-hub/ /tags/github/ 301
+/tags/git-hub /tags/github/ 301
+/tags/ingenier-a-de-software/ /tags/ingenieria-de-software/ 301
+/tags/ingenier-a-de-software /tags/ingenieria-de-software/ 301
+/tags/introducci-n/ /tags/introduccion/ 301
+/tags/introducci-n /tags/introduccion/ 301
+/tags/sobre-m/ /tags/sobre-mi/ 301
+/tags/sobre-m /tags/sobre-mi/ 301
+/categories/computaci-n-en-la-nube/ /categories/computacion-en-la-nube/ 301
+/categories/computaci-n-en-la-nube /categories/computacion-en-la-nube/ 301
+/categories/dise-o-de-sistemas/ /categories/diseno-de-sistemas/ 301
+/categories/dise-o-de-sistemas /categories/diseno-de-sistemas/ 301
+/categories/gesti-n-de-proyectos/ /categories/gestion-de-proyectos/ 301
+/categories/gesti-n-de-proyectos /categories/gestion-de-proyectos/ 301
+/categories/ingenier-a-de-software/ /categories/ingenieria-de-software/ 301
+/categories/ingenier-a-de-software /categories/ingenieria-de-software/ 301
+/categories/programaci-n/ /categories/programacion/ 301
+/categories/programaci-n /categories/programacion/ 301
