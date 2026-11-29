@@ -16,11 +16,26 @@ export interface HighlightParts {
 }
 
 /**
- * Palabras en minúsculas separadas por `\W+` (las letras no ASCII separan,
- * como en el índice original): `introducción` -> `introducci`, `n`.
+ * Quita las marcas diacríticas carácter a carácter (descomposición Unicode y
+ * retirada de las marcas combinadas): `Introducción` -> `Introduccion`. La
+ * longitud no cambia, de modo que las posiciones del texto plegado valen para
+ * el original. Un carácter cuyo plegado no ocupa lo mismo se deja como está.
+ */
+export function foldDiacritics(text: string): string {
+  let folded = ''
+  for (const char of text) {
+    const plain = char.normalize('NFD').replace(/\p{M}/gu, '')
+    folded += plain.length === char.length ? plain : char
+  }
+  return folded
+}
+
+/**
+ * Palabras en minúsculas y sin diacríticos separadas por `\W+`:
+ * `Introducción` -> `introduccion`. Los símbolos y la puntuación separan.
  */
 export function tokenize(text: string): string[] {
-  return text
+  return foldDiacritics(text.normalize('NFC'))
     .toLowerCase()
     .split(/\W+/)
     .filter((token) => token !== '')
@@ -51,20 +66,25 @@ export function escapeRegExp(text: string): string {
 
 /**
  * Reparto del título para resaltar la coincidencia (`Post.js:22-43`): busca la
- * consulta literal sin distinguir mayúsculas y toma `query.length` caracteres.
+ * consulta literal sin distinguir mayúsculas ni diacríticos y toma
+ * `query.length` caracteres del título (con su acento original).
  */
 export function highlightParts(
   title: string,
   query: string
 ): HighlightParts | null {
   if (!query) return null
-  const start = title.search(new RegExp(escapeRegExp(query), 'i'))
+  const text = title.normalize('NFC')
+  const needle = foldDiacritics(query.normalize('NFC'))
+  const start = foldDiacritics(text).search(
+    new RegExp(escapeRegExp(needle), 'i')
+  )
   if (start === -1) return null
-  const end = start + query.length
+  const end = start + needle.length
   return {
-    before: title.slice(0, start),
-    match: title.slice(start, end),
-    after: title.slice(end),
+    before: text.slice(0, start),
+    match: text.slice(start, end),
+    after: text.slice(end),
   }
 }
 

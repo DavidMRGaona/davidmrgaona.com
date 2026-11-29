@@ -28,6 +28,26 @@ describe('buildSeo', () => {
     assert.equal(data.description, 'D')
   })
 
+  it('canonical: host más ruta de la página; sin ruta no hay canonical', () => {
+    assert.equal(
+      buildSeo(site, { path: '/blog/' }).canonical,
+      'https://example.test/blog/'
+    )
+    assert.equal(buildSeo(site, {}).canonical, undefined)
+    assert.equal(
+      buildSeo(site, { post: { title: 'X', path: '/x/' } }).canonical,
+      'https://example.test/x/'
+    )
+  })
+
+  it('og:url es la URL propia de la página; sin ruta, la home', () => {
+    assert.equal(
+      buildSeo(site, { path: '/blog/' }).ogUrl,
+      'https://example.test/blog/'
+    )
+    assert.equal(buildSeo(site, {}).ogUrl, 'https://example.test')
+  })
+
   it('post: título sin sufijo, extracto, og:url del post y tres JSON-LD', () => {
     const data = buildSeo(site, {
       title: 'Ignorado | Sitio',
@@ -59,6 +79,10 @@ describe('host canónico', () => {
   it('og:url, imagen y JSON-LD de la home usan el host canónico', () => {
     const data = buildSeo(siteConfig, { title: siteConfig.siteTitle })
     assert.equal(data.ogUrl, 'https://davidmrgaona.com')
+    assert.equal(
+      buildSeo(siteConfig, { path: '/' }).ogUrl,
+      'https://davidmrgaona.com/'
+    )
     assert.equal(data.image, 'https://davidmrgaona.com/logo.png')
     assert.ok(!JSON.stringify(data).includes('www.'))
   })

@@ -123,12 +123,17 @@ const listingOrder = reference.search['""']!.typed.titles
  * Diferencias aceptadas por el plan (5.3.5 y 6.3, punto 6) respecto a la
  * referencia, por consulta. Todo lo demás debe coincidir exactamente.
  */
-const ACCEPTED: Record<string, { titles?: 'listing-order' | 'none'; typedUrl?: string }> = {
+const ACCEPTED: Record<
+  string,
+  { titles?: 'listing-order' | 'none'; titlesFrom?: string; typedUrl?: string }
+> = {
   // el artefacto de indexar claves JSON (`title` coincidía con todo) no se reproduce
   '"title"': { titles: 'none' },
   // el orden dentro de un año es por fecha descendente, no el de inserción del índice
   '"d"': { titles: 'listing-order' },
   '"introducción"': { titles: 'listing-order' },
+  // mejora 7b.9: el plegado de diacríticos hace que `introduccion` dé lo mismo que `introducción`
+  '"introduccion"': { titles: 'listing-order', titlesFrom: '"introducción"' },
   '"desarrollo"': { titles: 'listing-order' },
   // encodeURIComponent en ?search=
   '"%"': { typedUrl: '/blog/?search=%25' },
@@ -140,7 +145,8 @@ for (const query of SEARCH_QUERIES) {
   const expected = reference.search[key]!
   const accepted = ACCEPTED[key] ?? {}
 
-  const expectedTitles = (titles: string[]): string[] => {
+  const expectedTitles = (typedOrLoaded: 'typed' | 'loaded'): string[] => {
+    const titles = reference.search[accepted.titlesFrom ?? key]![typedOrLoaded].titles
     if (accepted.titles === 'none') return []
     if (accepted.titles === 'listing-order') {
       return [...titles].sort((a, b) => listingOrder.indexOf(a) - listingOrder.indexOf(b))
@@ -157,7 +163,7 @@ for (const query of SEARCH_QUERIES) {
 
     expect(state.inputValue).toBe(expected.typed.inputValue)
     expect(state.url).toBe(accepted.typedUrl ?? expected.typed.url)
-    const want = expectedTitles(expected.typed.titles)
+    const want = expectedTitles('typed')
     expect(state.titles).toEqual(want)
     expect(state.noResults).toBe(want.length === 0 && query !== '')
     expect(state.years).toEqual(want.length > 0 ? ['2023'] : [])
@@ -173,7 +179,7 @@ for (const query of SEARCH_QUERIES) {
 
     expect(state.inputValue).toBe(expected.loaded.inputValue)
     expect(state.url).toBe(expected.loaded.url)
-    const want = expectedTitles(expected.loaded.titles)
+    const want = expectedTitles('loaded')
     expect(state.titles).toEqual(want)
     expect(state.noResults).toBe(want.length === 0 && query !== '')
     expect(o.pageErrors).toEqual([])
@@ -181,7 +187,53 @@ for (const query of SEARCH_QUERIES) {
   })
 }
 
-test('búsqueda: la URL cambia al escribir y NO cambia al vaciar el campo', async ({ browser }) => {
+/** Valores esperados tras la fase 7b (5.3.5), medidos con el índice real. */
+const SEARCH_AFTER_7B: Array<[string, number]> = [
+  ['lider', 1],
+  ['líder', 1],
+  ['introducción', 3],
+  ['introduccion', 3],
+  ['INTRODUCCIÓN', 3],
+  ['desarrollo', 2],
+  ['diseno', 1],
+  ['diseño', 1],
+  ['ingenieria', 1],
+  ['gestion', 1],
+  ['git hub', 0],
+  ['zzz', 0],
+  ['title', 0],
+  ['tags', 0],
+  ['%', 0],
+  ['   ', 0],
+]
+
+for (const [query, count] of SEARCH_AFTER_7B) {
+  test(`búsqueda tras 7b.9 ${JSON.stringify(query)}: ${count} resultado(s)`, async ({ browser }) => {
+    const o = await open(browser, '/blog/', { clock: CLOCK_BADGE })
+    await indexLoaded(o)
+    await o.page.locator('#search').fill(query)
+    await o.page.waitForTimeout(200)
+    const state = await searchState(o.page)
+    expect(state.titles).toHaveLength(count)
+    expect(state.noResults).toBe(count === 0)
+    expect(o.pageErrors).toEqual([])
+  })
+}
+
+test('búsqueda: con o sin tilde se obtienen los mismos posts y se resalta el texto acentuado', async ({ browser }) => {
+  const o = await open(browser, '/blog/', { clock: CLOCK_BADGE })
+  await indexLoaded(o)
+  const titlesFor = async (query: string): Promise<string[]> => {
+    await o.page.locator('#search').fill(query)
+    return (await searchState(o.page)).titles
+  }
+  expect(await titlesFor('introduccion')).toEqual(await titlesFor('introducción'))
+  expect(await titlesFor('diseno')).toEqual(await titlesFor('diseño'))
+  await o.page.locator('#search').fill('introduccion')
+  expect((await searchState(o.page)).highlighted).toEqual(['Introducción'])
+})
+
+test('búsqueda: la URL cambia al escribir y vuelve a /blog/ al vaciar el campo', async ({ browser }) => {
   const o = await open(browser, '/blog/')
   await indexLoaded(o)
   const input = o.page.locator('#search')
@@ -198,10 +250,28 @@ test('búsqueda: la URL cambia al escribir y NO cambia al vaciar el campo', asyn
   await input.fill('')
   await o.page.waitForTimeout(200)
   const cleared = await searchState(o.page)
-  expect(cleared.url).toBe(reference.clearSearch.steps[2]!.url) // /blog/?search=lid
+  // mejora 7b.10: la referencia dejaba `/blog/?search=lid`; ahora vuelve a `/blog/`
+  expect(cleared.url).toBe('/blog/')
   expect(cleared.inputValue).toBe('')
   expect(cleared.titles).toEqual(reference.clearSearch.steps[2]!.titles)
+  expect(cleared.titles).toEqual(listingOrder)
+  expect(cleared.years).toEqual(['2023'])
   expect(cleared.noResults).toBe(false)
+
+  // escribir de nuevo y borrar otra vez; vaciar un campo ya vacío no añade entradas
+  await input.fill('zzz')
+  await input.fill('')
+  expect((await searchState(o.page)).url).toBe('/blog/')
+  const entries = await o.page.evaluate(() => history.length)
+  await input.fill('')
+  expect(await o.page.evaluate(() => history.length)).toBe(entries)
+
+  // al recargar tras borrar, el listado completo (sin consulta)
+  await o.page.reload()
+  await indexLoaded(o)
+  const reloaded = await searchState(o.page)
+  expect(reloaded.inputValue).toBe('')
+  expect(reloaded.titles).toEqual(listingOrder)
 })
 
 test('búsqueda: cada pulsación añade una entrada al historial y se codifica la URL', async ({ browser }) => {
@@ -530,7 +600,7 @@ async function utterances(page: Page) {
 for (const [theme, expected] of [
   ['dark', 'github-dark'],
   ['light', 'github-light'],
-  [null, 'github-light'],
+  [null, 'github-dark'],
 ] as const) {
   test(`utterances: un único script con tema ${expected} (theme guardado: ${theme})`, async ({ browser }) => {
     const o = await open(browser, POST, { theme })
@@ -567,7 +637,7 @@ test('utterances: sigue siendo uno tras recargar', async ({ browser }) => {
   expect((await utterances(o.page)).total).toBe(1)
 })
 
-test('utterances: con localStorage inaccesible se usa el tema claro y no hay errores', async ({ browser }) => {
+test('utterances: con localStorage inaccesible se usa el tema activo (oscuro) y no hay errores', async ({ browser }) => {
   const context = await browser.newContext(contextOptions(DEFAULT_WIDTH, VIEWPORT_HEIGHT))
   await installNetworkRules(context)
   await context.addInitScript(() => {
@@ -585,9 +655,86 @@ test('utterances: con localStorage inaccesible se usa el tema claro y no hay err
   await page.waitForTimeout(300)
   const found = await utterances(page)
   expect(found.total).toBe(1)
-  expect(found.attrs?.['theme']).toBe('github-light')
+  expect(found.attrs?.['theme']).toBe('github-dark')
   expect(errors).toEqual([])
 })
+
+/** Instala un iframe simulado del widget que registra los mensajes recibidos. */
+async function fakeUtterancesFrame(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe')
+    frame.className = 'utterances-frame'
+    document.querySelector('section#comments > div')?.appendChild(frame)
+    const messages: unknown[][] = []
+    const target = frame.contentWindow as unknown as { postMessage: (...args: unknown[]) => void }
+    target.postMessage = (...args: unknown[]) => {
+      messages.push(args)
+    }
+    ;(window as unknown as { __utterancesMessages: unknown[][] }).__utterancesMessages = messages
+  })
+}
+
+const sentMessages = (page: Page): Promise<unknown[][]> =>
+  page.evaluate(() => (window as unknown as { __utterancesMessages: unknown[][] }).__utterancesMessages)
+
+test('utterances: al conmutar el tema envía set-theme al iframe sin recargar el widget', async ({ browser }) => {
+  const o = await open(browser, POST, { theme: 'dark' })
+  await o.page.waitForTimeout(300)
+  await fakeUtterancesFrame(o.page)
+  const toggle = o.page.locator('button.theme-switcher')
+
+  await toggle.click()
+  await expect.poll(() => sentMessages(o.page)).toEqual([[{ type: 'set-theme', theme: 'github-light' }, 'https://utteranc.es']])
+  await toggle.click()
+  await expect
+    .poll(() => sentMessages(o.page))
+    .toEqual([
+      [{ type: 'set-theme', theme: 'github-light' }, 'https://utteranc.es'],
+      [{ type: 'set-theme', theme: 'github-dark' }, 'https://utteranc.es'],
+    ])
+  expect((await utterances(o.page)).total).toBe(1)
+  expect(o.pageErrors).toEqual([])
+})
+
+test('utterances: sin valor guardado, al conmutar desde el tema oscuro por defecto el widget pasa a claro', async ({
+  browser,
+}) => {
+  const o = await open(browser, POST, { theme: null })
+  await o.page.waitForTimeout(300)
+  expect((await utterances(o.page)).attrs?.['theme']).toBe('github-dark')
+  await fakeUtterancesFrame(o.page)
+  await o.page.locator('button.theme-switcher').click()
+  await expect.poll(() => sentMessages(o.page)).toEqual([[{ type: 'set-theme', theme: 'github-light' }, 'https://utteranc.es']])
+})
+
+// ---------------------------------------------------------------------------
+// Enlace de correo de la plantilla de nota
+// ---------------------------------------------------------------------------
+
+for (const note of ['/notes/que-es-un-kernel/', '/notes/aprendizaje-continuo/']) {
+  test(`correo: ${note} compone el mailto en el cliente y no lo expone en el HTML`, async ({ browser }) => {
+    const html = await (await fetch(new URL(note, BASE_URL))).text()
+    expect(html).not.toContain('href="mailto:')
+    expect(html).not.toContain('hello@')
+    expect(html).not.toContain('[at]')
+
+    const o = await open(browser, note)
+    const link = o.page.locator('a[data-user][data-domain]')
+    await expect(link).toHaveCount(1)
+    await expect(link).toHaveText('escribirme')
+    await expect(link).toHaveAttribute('href', 'mailto:hello@davidmrgaona.com')
+    expect(o.pageErrors).toEqual([])
+  })
+
+  test(`correo: ${note} sin JavaScript conserva un enlace funcional a /me/`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    await page.goto(new URL(note, BASE_URL).toString())
+    const link = page.locator('a[data-user][data-domain]')
+    await expect(link).toHaveText('escribirme')
+    await expect(link).toHaveAttribute('href', '/me/')
+  })
+}
 
 // ---------------------------------------------------------------------------
 // 404

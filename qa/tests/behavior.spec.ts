@@ -96,7 +96,7 @@ test('c) estado de localStorage tras cada interacción', async ({ openPage }) =>
   await page.locator('div.theme').waitFor()
   await page.waitForTimeout(300)
   steps.push({ step: 'recarga con estado guardado', ...(await storageState(page)) })
-  await page.locator('button[title="Collapse Sidebar"]').click()
+  await page.locator('button[title="Contraer barra lateral"]').click()
   steps.push({ step: 'colapsar sidebar (no persiste)', ...(await storageState(page)) })
   await page.reload()
   await page.locator('div.theme').waitFor()

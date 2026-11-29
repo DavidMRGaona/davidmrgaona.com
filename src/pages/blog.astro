@@ -3,14 +3,17 @@ import searchIcon from '../assets/nav-search.png'
 import Layout from '../layouts/Layout.astro'
 import Posts from '../components/Posts.astro'
 import { getSidebarCategories } from '../lib/layout-data.ts'
-import { pageSeo, toPostItems } from '../lib/page-props.ts'
+import { blogDescription, pageSeo, toPostItems } from '../lib/page-props.ts'
 import { getPosts } from '../lib/posts.ts'
 
 const categories = await getSidebarCategories()
 const posts = toPostItems(await getPosts())
 ---
 
-<Layout seo={pageSeo('Artículos')} categories={categories}>
+<Layout
+  seo={pageSeo('Artículos', Astro.url.pathname, blogDescription)}
+  categories={categories}
+>
   <article class="blog-page">
     <header>
       <div class="container">

@@ -21,10 +21,14 @@ export async function GET(context: APIContext): Promise<Response> {
       author: FEED_AUTHOR,
     }))
   )
+  const site = context.site ?? siteConfig.siteUrl
+  const selfUrl = new URL('rss.xml', site).href
   return rss({
     title: siteConfig.feedTitle,
     description: siteConfig.description,
-    site: context.site ?? siteConfig.siteUrl,
+    site,
+    xmlns: { atom: 'http://www.w3.org/2005/Atom' },
+    customData: `<atom:link href="${selfUrl}" rel="self" type="application/rss+xml" />`,
     items,
   })
 }

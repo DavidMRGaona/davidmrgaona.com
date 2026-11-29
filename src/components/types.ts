@@ -36,6 +36,8 @@ export interface SeoProps {
   /** Título completo ya compuesto (`Artículos | David M. Ramos Gaona`). */
   title?: string | undefined
   description?: string | undefined
+  /** Ruta propia de la página, con barras (`/blog/`); da el canonical. */
+  path?: string | undefined
   /** Solo en posts: sobrescribe título/descripción y añade og:type, etc. */
   post?: SeoPost | undefined
 }

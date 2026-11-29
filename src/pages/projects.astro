@@ -28,11 +28,11 @@ const projectsList: Project[] = [
 ]
 ---
 
-<Layout seo={pageSeo('Proyectos')} categories={categories}>
+<Layout seo={pageSeo('Proyectos', Astro.url.pathname)} categories={categories}>
   <article>
     <header>
       <div class="container">
-        <h1>Projects</h1>
+        <h1>Proyectos</h1>
         <p class="description">
           Algunos de mis proyectos destacados de código abierto. Míralos todos
           <!-- --> <a href="https://github.com/davidmrgaona">en GitHub</a>.

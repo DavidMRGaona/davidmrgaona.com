@@ -74,7 +74,7 @@ if (ASTRO) {
     reference: {
       commit: run('git', ['rev-parse', 'HEAD']),
       contentSubmodule: run('git', ['-C', path.join(QA_ROOT, '..', 'content'), 'rev-parse', 'HEAD']),
-      servedAt: BASE_URL,
+      servedAt: (process.env.BASE_URL ?? 'http://localhost:4321').replace(/\/$/, ''),
     },
     environment: {
       nodeQa: process.version,
