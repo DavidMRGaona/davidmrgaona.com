@@ -590,6 +590,35 @@ test('utterances: con localStorage inaccesible se usa el tema claro y no hay err
 })
 
 // ---------------------------------------------------------------------------
+// Enlace de correo de la plantilla de nota
+// ---------------------------------------------------------------------------
+
+for (const note of ['/notes/que-es-un-kernel/', '/notes/aprendizaje-continuo/']) {
+  test(`correo: ${note} compone el mailto en el cliente y no lo expone en el HTML`, async ({ browser }) => {
+    const html = await (await fetch(new URL(note, BASE_URL))).text()
+    expect(html).not.toContain('href="mailto:')
+    expect(html).not.toContain('hello@')
+    expect(html).not.toContain('[at]')
+
+    const o = await open(browser, note)
+    const link = o.page.locator('a[data-user][data-domain]')
+    await expect(link).toHaveCount(1)
+    await expect(link).toHaveText('escribirme')
+    await expect(link).toHaveAttribute('href', 'mailto:hello@davidmrgaona.com')
+    expect(o.pageErrors).toEqual([])
+  })
+
+  test(`correo: ${note} sin JavaScript conserva un enlace funcional a /me/`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    await page.goto(new URL(note, BASE_URL).toString())
+    const link = page.locator('a[data-user][data-domain]')
+    await expect(link).toHaveText('escribirme')
+    await expect(link).toHaveAttribute('href', '/me/')
+  })
+}
+
+// ---------------------------------------------------------------------------
 // 404
 // ---------------------------------------------------------------------------
 

@@ -18,6 +18,9 @@ export async function getStaticPaths() {
 
 const { note, entry } = Astro.props.detail
 const { Content } = await render(entry)
+
+// Partes de la dirección: `mailto.ts` compone el `href` en el cliente.
+const mail = { 'data-user': 'hello', 'data-domain': 'davidmrgaona.com' }
 ---
 
 <Layout seo={pageSeo(note.title, Astro.url.pathname)}>
@@ -44,7 +47,10 @@ const { Content } = await render(entry)
         <div class="divider"></div>
         <p>
           ¿Algún comentario? Siéntete libre de{' '}
-          <a href="mailto:hello[at]davidmrgaona[dot]com">escribirme</a>.
+          <a href="/me/" {...mail}>
+            escribirme
+          </a>
+          .
         </p>
         <p>
           <a href="/notes/">Volver a las Notas</a>
@@ -53,3 +59,7 @@ const { Content } = await render(entry)
     </section>
   </article>
 </Layout>
+
+<script>
+  import '../../scripts/mailto.ts'
+</script>
