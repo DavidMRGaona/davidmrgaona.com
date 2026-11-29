@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
+import { siteConfig } from '../config/site.ts'
 import { buildSeo } from './seo-data.ts'
 
 const site = {
@@ -47,5 +48,18 @@ describe('buildSeo', () => {
   it('post sin extracto: descripción del sitio', () => {
     const data = buildSeo(site, { post: { title: 'X', path: '/x/' } })
     assert.equal(data.description, 'Descripción')
+  })
+})
+
+describe('host canónico', () => {
+  it('siteConfig.siteUrl es el dominio sin www ni barra final', () => {
+    assert.equal(siteConfig.siteUrl, 'https://davidmrgaona.com')
+  })
+
+  it('og:url, imagen y JSON-LD de la home usan el host canónico', () => {
+    const data = buildSeo(siteConfig, { title: siteConfig.siteTitle })
+    assert.equal(data.ogUrl, 'https://davidmrgaona.com')
+    assert.equal(data.image, 'https://davidmrgaona.com/logo.png')
+    assert.ok(!JSON.stringify(data).includes('www.'))
   })
 })

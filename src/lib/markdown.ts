@@ -17,7 +17,12 @@ export const markdownOptions: AstroMarkdownOptions = {
   smartypants: false,
   syntaxHighlight: false,
   rehypePlugins: [
-    [rehypeExternalLinks, { target: '_blank', rel: ['nofollow'] }],
+    // `target` va en `properties` para que salga antes que `rel`, como en
+    // Gatsby (`<a href target rel>`).
+    [
+      rehypeExternalLinks,
+      { rel: ['nofollow'], properties: { target: '_blank' } },
+    ],
   ],
 }
 

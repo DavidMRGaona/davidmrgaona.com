@@ -2,8 +2,7 @@
  * Metadatos del sitio (fusión de `siteMetadata` de gatsby-config.js y de
  * utils/config.js del sitio original).
  *
- * `siteUrl` conserva `www` por ahora: pasa al host canónico sin `www` en la
- * fase 5.
+ * `siteUrl` es el host canónico, sin `www` (producción redirige `www` a él).
  */
 export const siteConfig = {
   /** `siteMetadata.title` (con el espacio final del original). */
@@ -11,7 +10,7 @@ export const siteConfig = {
   /** `siteMetadata.description`. */
   description: 'This is my little space.',
   author: { name: 'David M. Ramos Gaona' },
-  siteUrl: 'https://www.davidmrgaona.com',
+  siteUrl: 'https://davidmrgaona.com',
   /** `config.siteTitle`: sufijo de los títulos de página. */
   siteTitle: 'David M. Ramos Gaona',
   /** `config.siteLogo`: imagen por defecto de og/twitter. */

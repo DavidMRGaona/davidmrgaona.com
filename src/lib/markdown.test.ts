@@ -25,6 +25,11 @@ test('los enlaces externos llevan target="_blank" rel="nofollow"', async () => {
   assert.match(html, /^<p><a href="https:\/\/git-scm\.com\/downloads" /)
   assert.ok(html.includes('target="_blank"'))
   assert.ok(html.includes('rel="nofollow"'))
+  // Mismo orden de atributos que Gatsby: href, target, rel.
+  assert.equal(
+    html,
+    '<p><a href="https://git-scm.com/downloads" target="_blank" rel="nofollow">Git</a></p>'
+  )
   // Los enlaces internos no se tocan.
   assert.equal(
     await renderHtml('[Blog](/blog/)'),

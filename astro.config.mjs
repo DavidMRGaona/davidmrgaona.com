@@ -4,7 +4,7 @@ import { unified } from '@astrojs/markdown-remark'
 import rehypeExternalLinks from 'rehype-external-links'
 
 export default defineConfig({
-  site: 'https://www.davidmrgaona.com',
+  site: 'https://davidmrgaona.com',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
   compressHTML: 'jsx',
@@ -15,7 +15,10 @@ export default defineConfig({
       gfm: true,
       smartypants: false,
       rehypePlugins: [
-        [rehypeExternalLinks, { target: '_blank', rel: ['nofollow'] }],
+        [
+          rehypeExternalLinks,
+          { rel: ['nofollow'], properties: { target: '_blank' } },
+        ],
       ],
     }),
     syntaxHighlight: false,

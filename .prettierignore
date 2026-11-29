@@ -5,6 +5,7 @@ content
 legacy-gatsby
 qa
 public/icons
+public/manifest.webmanifest
 package-lock.json
 src/**/*.css
 .*/
