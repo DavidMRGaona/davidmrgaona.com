@@ -210,6 +210,46 @@ test('switcher: sin el botón en el documento no falla', () => {
   )
 })
 
+// --- footer-state.js -----------------------------------------------------
+
+function runFooter(local: Store) {
+  const image = {
+    dataset: { darkSrc: '/white.png', lightSrc: '/dark.png' },
+    src: '/white.png',
+  }
+  let selector = ''
+  run(load('footer-state'), {
+    localStorage: local,
+    document: {
+      querySelectorAll: (value: string) => {
+        selector = value
+        return [image]
+      },
+    },
+  })
+  return { src: image.src, selector }
+}
+
+test('footer: con tema light guardado deja la variante de fondo claro', () => {
+  const result = runFooter(store({ theme: 'light' }))
+  assert.equal(result.src, '/dark.png')
+  assert.equal(
+    result.selector,
+    'footer.footer img[data-dark-src][data-light-src]'
+  )
+})
+
+test('footer: sin tema, con dark, corrupto o bloqueado no cambia nada', () => {
+  for (const local of [
+    store({}),
+    store({ theme: 'dark' }),
+    store({ theme: 'blue' }),
+    blocked,
+  ]) {
+    assert.equal(runFooter(local).src, '/white.png')
+  }
+})
+
 // --- categories-state.js -------------------------------------------------
 
 interface FakeCategory {

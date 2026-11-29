@@ -14,6 +14,7 @@ import Seo from '../components/Seo.astro'
 import Sidebar from '../components/Sidebar.astro'
 import { hasSidebar } from '../components/route'
 import categoriesState from '../scripts/inline/categories-state.js?raw'
+import footerState from '../scripts/inline/footer-state.js?raw'
 import headTheme from '../scripts/inline/head-theme.js?raw'
 import shellState from '../scripts/inline/shell-state.js?raw'
 import switcherState from '../scripts/inline/switcher-state.js?raw'
@@ -77,6 +78,7 @@ const appleIconSizes = [48, 72, 96, 144, 192, 256, 384, 512]
         <slot />
       </main>
       <Footer />
+      <script is:inline set:html={footerState} />
     </div>
   </body>
 </html>

@@ -232,6 +232,23 @@ test.describe('tema', () => {
     expect(await page.locator('.theme-switcher img').getAttribute('data-moon-src')).toBe(moonSrc)
   })
 
+  test('el icono de Astro del pie es la variante del tema activo y cambia al pulsar el conmutador, en ambos sentidos', async ({
+    openPage,
+  }) => {
+    const page = await openPage(ME, { theme: null })
+    const icon = page.locator('footer.footer img[data-dark-src]')
+    const dark = (await icon.getAttribute('data-dark-src'))!
+    const light = (await icon.getAttribute('data-light-src'))!
+    expect(dark).not.toBe(light)
+    expect(await icon.getAttribute('src')).toBe(dark)
+    await page.locator('.theme-switcher').click()
+    expect(await icon.getAttribute('src')).toBe(light)
+    await page.locator('.theme-switcher').click()
+    expect(await icon.getAttribute('src')).toBe(dark)
+    // solo el icono de Astro tiene variantes; el resto del pie no cambia
+    expect(await page.locator('footer.footer img[data-light-src]').count()).toBe(1)
+  })
+
   for (const theme of ['light', 'dark'] as const) {
     test(`el tema ${theme} guardado persiste tras recargar y tras navegar`, async ({ openPage }) => {
       const page = await openPage(ME, { theme })
@@ -368,6 +385,51 @@ test.describe('sin parpadeo', () => {
       const s = await dcl(page)
       expect(s.label).toBe('Dark')
       expect(s.switcherSrc).toBe(s.moonSrc)
+      expect(errors).toEqual([])
+      await context.close()
+    }
+  })
+
+  const footerSnapshotAtDcl = `
+    document.addEventListener('DOMContentLoaded', () => {
+      const img = document.querySelector('footer.footer img[data-dark-src]')
+      window.__footer = img
+        ? { src: img.getAttribute('src'), dark: img.dataset.darkSrc, light: img.dataset.lightSrc }
+        : null
+    })
+  `
+  const footerAtDcl = (page: Page) =>
+    page.evaluate(
+      () => (window as unknown as { __footer: { src: string; dark: string; light: string } | null }).__footer,
+    )
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`con ${theme} guardado, en DOMContentLoaded y sin módulos el icono de Astro del pie ya es la variante ${theme}`, async ({
+      browser,
+    }) => {
+      const { context, page, errors } = await openRaw(browser, POST_URL, {
+        init: seed({ theme }) + footerSnapshotAtDcl,
+        blockModules: true,
+      })
+      const f = await footerAtDcl(page)
+      expect(f).not.toBeNull()
+      expect(f!.dark).not.toBe(f!.light)
+      expect(f!.src).toBe(theme === 'light' ? f!.light : f!.dark)
+      expect(errors).toEqual([])
+      await context.close()
+    })
+  }
+
+  test('sin tema guardado, con tema corrupto o con el almacenamiento bloqueado el icono del pie queda en la variante por defecto (tema oscuro)', async ({
+    browser,
+  }) => {
+    for (const init of [seed({}), seed({ theme: 'blue' }), BLOCK_STORAGE]) {
+      const { context, page, errors } = await openRaw(browser, ME.url, {
+        init: init + footerSnapshotAtDcl,
+        blockModules: true,
+      })
+      const f = await footerAtDcl(page)
+      expect(f!.src).toBe(f!.dark)
       expect(errors).toEqual([])
       await context.close()
     }

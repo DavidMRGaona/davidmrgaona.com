@@ -43,3 +43,15 @@ export function labelFor(theme: Theme): string {
 export function iconFor(theme: Theme): 'moon' | 'sun' {
   return theme === 'dark' ? 'moon' : 'sun'
 }
+
+/**
+ * Ruta del icono del pie para el tema, o `null` si el icono no tiene
+ * variantes por tema (`data-dark-src` / `data-light-src`).
+ */
+export function footerIconFor(
+  theme: Theme,
+  sources: { dark?: string | undefined; light?: string | undefined }
+): string | null {
+  if (!sources.dark || !sources.light) return null
+  return theme === 'dark' ? sources.dark : sources.light
+}

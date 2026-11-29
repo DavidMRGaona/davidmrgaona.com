@@ -7,6 +7,7 @@ import { localArea, readStored, writeStored } from './storage.ts'
 import {
   THEME_KEY,
   backgroundFor,
+  footerIconFor,
   iconFor,
   labelFor,
   oppositeTheme,
@@ -33,6 +34,16 @@ function applyTheme(
   const source =
     iconFor(theme) === 'moon' ? image?.dataset.moonSrc : image?.dataset.sunSrc
   if (image && source) image.src = source
+
+  for (const icon of document.querySelectorAll<HTMLImageElement>(
+    'footer.footer img[data-dark-src][data-light-src]'
+  )) {
+    const footerSource = footerIconFor(theme, {
+      dark: icon.dataset.darkSrc,
+      light: icon.dataset.lightSrc,
+    })
+    if (footerSource) icon.src = footerSource
+  }
 }
 
 function init(): void {

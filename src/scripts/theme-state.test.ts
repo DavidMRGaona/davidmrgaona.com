@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   backgroundFor,
+  footerIconFor,
   iconFor,
   labelFor,
   oppositeTheme,
@@ -31,4 +32,12 @@ test('fondo, etiqueta e icono por tema', () => {
   assert.equal(labelFor('light'), 'Light')
   assert.equal(iconFor('dark'), 'moon')
   assert.equal(iconFor('light'), 'sun')
+})
+
+test('icono del pie: variante por tema o null sin variantes', () => {
+  const sources = { dark: '/white.png', light: '/dark.png' }
+  assert.equal(footerIconFor('dark', sources), '/white.png')
+  assert.equal(footerIconFor('light', sources), '/dark.png')
+  assert.equal(footerIconFor('light', { dark: '/white.png' }), null)
+  assert.equal(footerIconFor('dark', {}), null)
 })
