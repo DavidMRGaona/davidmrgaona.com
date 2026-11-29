@@ -1,4 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { createMarkdownProcessor } from '@astrojs/markdown-remark'
+import type {
+  AstroMarkdownOptions,
+  RehypePlugins,
+} from '@astrojs/markdown-remark'
+import { markdownOptions } from './markdown.ts'
 
 /** Documento de `content/` leído sin pasar por Astro (solo para pruebas). */
 export interface RawDocument {
@@ -60,4 +66,24 @@ export function readContentDocuments(): readonly RawDocument[] {
     }
   }
   return documents
+}
+
+/**
+ * HTML de un Markdown con la configuración del feed más los plugins rehype
+ * indicados (los que las páginas añaden en `astro.config.mjs`).
+ */
+export async function renderWithPlugins(
+  body: string,
+  plugins: readonly unknown[]
+): Promise<string> {
+  // `rehypePlugins` de las opciones planas está marcado como obsoleto en los
+  // tipos de Astro: se lee sin tipar.
+  const flat: Readonly<Record<string, unknown>> = { ...markdownOptions }
+  const base = flat['rehypePlugins'] as readonly unknown[]
+  const options: AstroMarkdownOptions = {
+    ...markdownOptions,
+    rehypePlugins: [...base, ...plugins] as RehypePlugins,
+  }
+  const processor = await createMarkdownProcessor(options)
+  return (await processor.render(body)).code
 }
