@@ -63,7 +63,7 @@ const missingPages = [...expectedPages].filter((u) => !distPages.has(u))
 const extraPages = [...distPages].filter((u) => !expectedPages.has(u))
 const assets = urls.filter((u) => u.kind === 'asset').map((u) => u.url)
 const missingAssets = assets.filter((u) => !distFiles.has(u))
-const required = ['/rss.xml', '/sitemap-index.xml', '/sitemap-0.xml', '/manifest.webmanifest', '/favicon-32x32.png']
+const required = ['/rss.xml', '/sitemap-index.xml', '/sitemap-0.xml', '/manifest.webmanifest', '/favicon-32x32.png', '/robots.txt']
 const missingRequired = required.filter((u) => !distFiles.has(u))
 const extraFiles = [...distFiles].filter(
   (f) => !f.endsWith('/index.html') && f !== '/index.html' && !f.startsWith('/_astro/') && !assets.includes(f),
