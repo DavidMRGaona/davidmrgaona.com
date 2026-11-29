@@ -1,10 +1,12 @@
 ---
 // Orden de la cascada (plan, 3.5): 1 prism-line-numbers, 2 style,
-// 3 new-moon, 4 light-theme.
+// 3 new-moon, 4 light-theme, 5 autolink-headers (el <style> que Gatsby
+// emitía después del CSS global).
 import '../styles/prism-line-numbers.css'
 import '../styles/style.css'
 import '../styles/new-moon.css'
 import '../styles/light-theme.css'
+import '../styles/autolink-headers.css'
 
 import { siteConfig } from '../config/site'
 import FileHeader from '../components/FileHeader.astro'
