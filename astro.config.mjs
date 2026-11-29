@@ -1,7 +1,12 @@
+import { URL } from 'node:url'
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 import { unified } from '@astrojs/markdown-remark'
 import rehypeExternalLinks from 'rehype-external-links'
+import { loadLastmod } from './src/lib/lastmod.ts'
+
+// Fechas del frontmatter (no la del build): el sitemap es reproducible.
+const lastmod = loadLastmod('./content')
 
 export default defineConfig({
   site: 'https://davidmrgaona.com',
@@ -23,5 +28,13 @@ export default defineConfig({
     }),
     syntaxHighlight: false,
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      serialize(item) {
+        const date = lastmod.get(new URL(item.url).pathname)
+        if (date !== undefined) item.lastmod = date.toISOString().slice(0, 10)
+        return item
+      },
+    }),
+  ],
 })

@@ -32,6 +32,8 @@ interface FeedItem {
 interface ParsedFeed {
   error: string | null
   channel: { title: string; link: string; description: string }
+  /** `href` y `rel` del `atom:link` del canal (vacíos si no existe). */
+  selfLink: { href: string; rel: string }
   items: FeedItem[]
 }
 
@@ -46,8 +48,10 @@ const parseFeed = (xml: string): Promise<ParsedFeed> =>
     const err = doc.querySelector('parsererror')
     const text = (el: Element, tag: string): string => el.getElementsByTagName(tag)[0]?.textContent ?? ''
     const channel = doc.getElementsByTagName('channel')[0]
+    const atom = channel?.getElementsByTagNameNS('http://www.w3.org/2005/Atom', 'link')[0]
     return {
       error: err ? (err.textContent ?? 'error') : null,
+      selfLink: { href: atom?.getAttribute('href') ?? '', rel: atom?.getAttribute('rel') ?? '' },
       channel: channel
         ? { title: text(channel, 'title'), link: text(channel, 'link'), description: text(channel, 'description') }
         : { title: '', link: '', description: '' },
@@ -118,6 +122,9 @@ console.log(`bien formado (DOMParser application/xml): ${feed.error === null ? '
 if (feed.error) failures++
 console.log(`canal: "${feed.channel.title}" | ${feed.channel.link} | "${feed.channel.description}"`)
 console.log(`ítems: ${feed.items.length} (esperados ${expectedItems}); Gatsby: ${gatsby.items.length}`)
+const expectedSelf = new URL('rss.xml', feed.channel.link).href
+console.log(`atom:link rel=self: ${feed.selfLink.href || '(ausente)'} (rel=${feed.selfLink.rel || '-'})`)
+if (feed.selfLink.rel !== 'self' || feed.selfLink.href !== expectedSelf) fail(`atom:link rel=self distinto de ${expectedSelf}`)
 if (feed.items.length !== expectedItems) fail(`número de ítems ${feed.items.length}`)
 
 const gatsbyBySlug = new Map(gatsby.items.map((i) => [new URL(i.link).pathname, i]))
