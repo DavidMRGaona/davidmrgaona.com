@@ -13,6 +13,9 @@ import Nav from '../components/Nav.astro'
 import Seo from '../components/Seo.astro'
 import Sidebar from '../components/Sidebar.astro'
 import { hasSidebar } from '../components/route'
+import categoriesState from '../scripts/inline/categories-state.js?raw'
+import headTheme from '../scripts/inline/head-theme.js?raw'
+import shellState from '../scripts/inline/shell-state.js?raw'
 import type { SeoProps, SidebarCategory } from '../components/types'
 
 interface Props {
@@ -58,12 +61,15 @@ const appleIconSizes = [48, 72, 96, 144, 192, 256, 384, 512]
       title={siteConfig.feedTitle}
       href="/rss.xml"
     />
+    <script is:inline set:html={headTheme} />
     <slot name="head" />
   </head>
   <body>
     <div class={themeClass}>
+      <script is:inline set:html={shellState} />
       <Nav pathname={pathname} />
       {withSidebar && <Sidebar pathname={pathname} categories={categories} />}
+      {withSidebar && <script is:inline set:html={categoriesState} />}
       <FileHeader pathname={pathname} />
       <main>
         <slot />

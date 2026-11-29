@@ -1,8 +1,8 @@
 ---
 import { palette } from '../config/colors'
 
-// Estado inicial: color activo "Indigo" (el primero de la paleta). La fase 4
-// lo sustituye por el color guardado y abre/cierra el desplegable.
+// Estado inicial: color activo "Indigo" (el primero de la paleta). El color
+// guardado y el desplegable los gestiona `src/scripts/colors.ts`.
 const [active, ...others] = palette
 ---
 
@@ -22,3 +22,7 @@ const [active, ...others] = palette
     ))}
   </div>
 </button>
+
+<script>
+  import '../scripts/colors.ts'
+</script>
