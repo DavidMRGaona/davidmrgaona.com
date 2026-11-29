@@ -227,4 +227,5 @@ export const BLOCKED_HOSTS = [
   '**google-analytics.com/**',
   '**cookiehub.net/**',
   '**utteranc.es/**',
+  '**stats.davidmrgaona.com/**',
 ]
