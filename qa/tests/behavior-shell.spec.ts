@@ -296,6 +296,9 @@ test.describe('sin parpadeo', () => {
         primary: document.documentElement.style.getPropertyValue('--primary'),
         preBg: !!document.getElementById('pre-bg'),
         label: document.querySelector('.theme-switcher span')?.textContent ?? null,
+        switcherSrc: document.querySelector('.theme-switcher img')?.getAttribute('src') ?? null,
+        moonSrc: document.querySelector('.theme-switcher img')?.getAttribute('data-moon-src') ?? null,
+        sunSrc: document.querySelector('.theme-switcher img')?.getAttribute('data-sun-src') ?? null,
       }
     })
   `
@@ -306,6 +309,9 @@ test.describe('sin parpadeo', () => {
     primary: string
     preBg: boolean
     label: string | null
+    switcherSrc: string | null
+    moonSrc: string | null
+    sunSrc: string | null
   }
   const dcl = (page: Page): Promise<Dcl> => page.evaluate(() => (window as unknown as { __dcl: Dcl }).__dcl)
 
@@ -326,12 +332,46 @@ test.describe('sin parpadeo', () => {
       expect(s.computedBg).toBe(rgb)
       expect(s.primary).toBe('#ff5a55')
       expect(s.preBg).toBe(false) // el script de div.theme retira el estilo provisional
-      // sin módulos la etiqueta aún no se actualizó: la prueba aísla de verdad los scripts en línea
-      expect(s.label).toBe('Dark')
+      // sin módulos: el texto y la imagen del conmutador los fija el script en línea tras FileHeader
+      expect(s.label).toBe(theme === 'light' ? 'Light' : 'Dark')
+      expect(s.switcherSrc).toBe(theme === 'light' ? s.sunSrc : s.moonSrc)
+      expect(s.sunSrc).not.toBe(s.moonSrc)
       expect(errors).toEqual([])
       await context.close()
     })
   }
+
+  test('con light guardado, el conmutador ya muestra "Light" y el sol en DOMContentLoaded, sin módulos', async ({
+    browser,
+  }) => {
+    const { context, page, errors } = await openRaw(browser, ME.url, {
+      init: seed({ theme: 'light' }) + snapshotAtDcl,
+      blockModules: true,
+    })
+    const s = await dcl(page)
+    expect(s.label).toBe('Light')
+    expect(s.switcherSrc).toBe(s.sunSrc)
+    // los módulos no corrieron (están bloqueados): lo hizo el script en línea
+    expect(await page.locator('.theme-switcher img').getAttribute('src')).toBe(s.sunSrc)
+    expect(errors).toEqual([])
+    await context.close()
+  })
+
+  test('sin tema guardado, con tema corrupto o con el almacenamiento bloqueado el conmutador queda como el build (Dark y luna)', async ({
+    browser,
+  }) => {
+    for (const init of [seed({}), seed({ theme: 'blue' }), BLOCK_STORAGE]) {
+      const { context, page, errors } = await openRaw(browser, ME.url, {
+        init: init + snapshotAtDcl,
+        blockModules: true,
+      })
+      const s = await dcl(page)
+      expect(s.label).toBe('Dark')
+      expect(s.switcherSrc).toBe(s.moonSrc)
+      expect(errors).toEqual([])
+      await context.close()
+    }
+  })
 
   test('el script de <head> ya fijó el fondo antes de que exista el body (style#pre-bg)', async ({ browser }) => {
     const { context, page } = await openRaw(browser, ME.url, {

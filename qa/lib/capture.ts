@@ -40,14 +40,26 @@ export const fullShotName = (name: string) => `${name}-full.png`
  *  - {nombre}-full.png: página completa con los elementos fijos ocultos: todo
  *    el contenido del documento visible, sin franjas tapadas por el pie.
  */
-export async function expectPageScreenshots(page: Page, name: string): Promise<void> {
+export interface ShotTolerance {
+  threshold?: number
+  maxDiffPixels?: number
+  maxDiffPixelRatio?: number
+}
+
+export async function expectPageScreenshots(
+  page: Page,
+  name: string,
+  tolerance: ShotTolerance = {},
+  soft = false,
+): Promise<void> {
+  const check = soft ? expect.soft : expect
   await page.evaluate(() => window.scrollTo(0, 0))
-  await expect(page).toHaveScreenshot(viewportShotName(name), { fullPage: false })
+  await check(page).toHaveScreenshot(viewportShotName(name), { fullPage: false, ...tolerance })
 
   const fixed = await markFixedElements(page)
   expect(fixed, 'no se encontraron elementos position: fixed que ocultar').toBeGreaterThan(0)
   try {
-    await expect(page).toHaveScreenshot(fullShotName(name), { fullPage: true, stylePath: CAPTURE_CSS })
+    await check(page).toHaveScreenshot(fullShotName(name), { fullPage: true, stylePath: CAPTURE_CSS, ...tolerance })
   } finally {
     await unmarkFixedElements(page)
   }

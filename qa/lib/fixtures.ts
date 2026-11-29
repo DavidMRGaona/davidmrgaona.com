@@ -1,6 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { BASE_URL } from './env.ts'
-import { DEFAULT_WIDTH, VIEWPORT_HEIGHT, type ColorId, type PageDef, type Theme } from './matrix.ts'
+import { DEFAULT_WIDTH, VIEWPORT_HEIGHT, targetUrl, type ColorId, type PageDef, type Theme } from './matrix.ts'
 import { contextOptions, fixClock, installNetworkRules, seedStorage, waitForHydration } from './setup.ts'
 
 export interface OpenOptions {
@@ -28,9 +28,9 @@ export const test = base.extend<Fixtures>({
       await seedStorage(context, opts.theme, opts.color ?? 'none')
       const page = await context.newPage()
       await fixClock(page, opts.clock ?? def.clock)
-      const response = await page.goto(new URL(def.url, BASE_URL).toString(), { waitUntil: 'load' })
+      const response = await page.goto(new URL(targetUrl(def), BASE_URL).toString(), { waitUntil: 'load' })
       const expected = def.status ?? 200
-      expect(response?.status(), `estado HTTP de ${def.url}`).toBe(expected)
+      expect(response?.status(), `estado HTTP de ${targetUrl(def)}`).toBe(expected)
       await waitForHydration(page, def)
       return page
     })

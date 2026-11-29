@@ -4,6 +4,8 @@
  * scripts solo leen de aquí.
  */
 
+import { TARGET } from './env.ts'
+
 export type Theme = 'dark' | 'light'
 
 /** Reloj fijo: ningún post "nuevo" frente a posts "nuevos" (badge ¡Nuevo!). */
@@ -22,6 +24,13 @@ export interface PageDef {
   id: string
   /** Ruta tal como la sirve la referencia (URL antigua en tags y categorías). */
   url: string
+  /**
+   * Ruta equivalente en Astro cuando difiere de la de la referencia (tags y
+   * categorías con acentos, plan 3.8). Con TARGET=astro la página se carga en
+   * esta ruta, pero el nombre de la captura no cambia: se compara con la
+   * referencia tomada en la URL antigua.
+   */
+  astroUrl?: string
   clock: string
   hydration: Hydration
   /** Consulta de búsqueda esperada en el input (solo hydration 'search'). */
@@ -49,7 +58,7 @@ export const PAGES: PageDef[] = [
     hydration: 'post',
   },
   { id: 'note', url: '/notes/que-es-un-kernel/', clock: CLOCK_DEFAULT, hydration: 'generic' },
-  { id: 'tag', url: '/tags/introducci-n/', clock: CLOCK_BADGE, hydration: 'generic' },
+  { id: 'tag', url: '/tags/introducci-n/', astroUrl: '/tags/introduccion/', clock: CLOCK_BADGE, hydration: 'generic' },
   { id: 'category', url: '/categories/desarrollo-web/', clock: CLOCK_BADGE, hydration: 'generic' },
   {
     id: 'searchlider',
@@ -67,6 +76,10 @@ export const PAGES: PageDef[] = [
   },
   { id: 'notfound', url: '/no-existe/', clock: CLOCK_DEFAULT, hydration: 'generic', status: 404 },
 ]
+
+/** Ruta que se carga según el TARGET: la de la referencia o la de Astro. */
+export const targetUrl = (def: PageDef): string =>
+  TARGET === 'astro' ? (def.astroUrl ?? def.url) : def.url
 
 export const pageById = (id: string): PageDef => {
   const found = PAGES.find((p) => p.id === id)

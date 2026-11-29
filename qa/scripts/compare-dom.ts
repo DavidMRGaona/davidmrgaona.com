@@ -13,7 +13,12 @@
  * Opciones:
  *   --dist <dir>       salida de `astro build` (por defecto ../dist)
  *   --ref <dir>        volcados de la referencia (por defecto golden/gatsby/dom)
- *   --theme dark|light (por defecto dark)
+ *   --theme dark|light|both (por defecto dark)
+ *   --rendered <dir>   en lugar de `dist/`, compara el DOM renderizado en
+ *                      navegador (volcados de `tests/dom.spec.ts` con
+ *                      TARGET=astro: `{pagina}__{tema}.html`), con el reloj, las
+ *                      respuestas simuladas y el almacenamiento del arnés. Incluye
+ *                      las páginas de búsqueda y no necesita --ignore-client
  *   --ignore-client    neutraliza lo que calcula el cliente (fase 4): badge
  *                      "¡Nuevo!", seguidores de GitHub, estrellas, comentarios
  *   --quiet            solo el resumen
@@ -31,6 +36,7 @@ import { QA_ROOT, REFERENCE_DIR } from '../lib/env.ts'
 
 interface Options {
   dist: string
+  rendered: string | null
   ref: string
   theme: string
   ignoreClient: boolean
@@ -41,6 +47,7 @@ interface Options {
 function parseArgs(argv: string[]): Options {
   const options: Options = {
     dist: path.resolve(QA_ROOT, '..', 'dist'),
+    rendered: null,
     ref: path.join(REFERENCE_DIR, 'dom'),
     theme: 'dark',
     ignoreClient: false,
@@ -50,6 +57,7 @@ function parseArgs(argv: string[]): Options {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string
     if (arg === '--dist') options.dist = path.resolve(argv[++i] ?? '')
+    else if (arg === '--rendered') options.rendered = path.resolve(argv[++i] ?? '')
     else if (arg === '--ref') options.ref = path.resolve(argv[++i] ?? '')
     else if (arg === '--theme') options.theme = argv[++i] ?? 'dark'
     else if (arg === '--ignore-client') options.ignoreClient = true
@@ -59,15 +67,9 @@ function parseArgs(argv: string[]): Options {
   return options
 }
 
-/** URL nueva de cada página de la matriz (tags y categorías cambiaron). */
-const NEW_URLS: Record<string, string> = {
-  tag: '/tags/introduccion/',
-  category: '/categories/desarrollo-web/',
-}
-
 function distFile(dist: string, page: PageDef): string {
   if (page.id === 'notfound') return path.join(dist, '404.html')
-  const url = NEW_URLS[page.id] ?? page.url
+  const url = page.astroUrl ?? page.url
   return path.join(dist, url, 'index.html')
 }
 
@@ -139,7 +141,7 @@ function normalizeInPage(args: NormalizeArgs): string[] {
       if (node.nodeType === Node.TEXT_NODE) {
         const text = (node.textContent ?? '').replace(/\s+/g, ' ')
         const last = raw[raw.length - 1]
-        if (typeof last === 'string') raw[raw.length - 1] = last + text
+        if (typeof last === 'string') raw[raw.length - 1] = (last + text).replace(/\s+/g, ' ')
         else raw.push(text)
         continue
       }
@@ -240,9 +242,10 @@ function diffLines(a: string[], b: string[]): { removed: string[]; added: string
 
 async function main() {
   const options = parseArgs(process.argv.slice(2))
-  const targets = PAGES.filter((p) => p.hydration !== 'search').filter(
+  const targets = PAGES.filter((p) => options.rendered !== null || p.hydration !== 'search').filter(
     (p) => options.ids.length === 0 || options.ids.includes(p.id),
   )
+  const themes = options.theme === 'both' ? ['dark', 'light'] : [options.theme]
 
   const browser = await chromium.launch()
   const page = await browser.newPage()
@@ -256,22 +259,27 @@ async function main() {
   const results: { id: string; hunks: ReturnType<typeof diffLines> }[] = []
   let missing = 0
 
-  for (const target of targets) {
-    const refFile = path.join(options.ref, `${target.id}__${options.theme}.html`)
-    const distPath = distFile(options.dist, target)
-    if (!fs.existsSync(refFile)) {
-      console.log(`${target.id}: sin volcado de referencia (${refFile})`)
-      missing++
-      continue
+  for (const theme of themes) {
+    for (const target of targets) {
+      const label = `${target.id}__${theme}`
+      const refFile = path.join(options.ref, `${label}.html`)
+      const builtFile = options.rendered
+        ? path.join(options.rendered, `${label}.html`)
+        : distFile(options.dist, target)
+      if (!fs.existsSync(refFile)) {
+        console.log(`${label}: sin volcado de referencia (${refFile})`)
+        missing++
+        continue
+      }
+      if (!fs.existsSync(builtFile)) {
+        console.log(`${label}: falta ${builtFile}`)
+        missing++
+        continue
+      }
+      const reference = await normalize(fs.readFileSync(refFile, 'utf8'), true)
+      const built = await normalize(fs.readFileSync(builtFile, 'utf8'), false)
+      results.push({ id: label, hunks: diffLines(reference, built) })
     }
-    if (!fs.existsSync(distPath)) {
-      console.log(`${target.id}: falta ${distPath}`)
-      missing++
-      continue
-    }
-    const reference = await normalize(fs.readFileSync(refFile, 'utf8'), true)
-    const built = await normalize(fs.readFileSync(distPath, 'utf8'), false)
-    results.push({ id: target.id, hunks: diffLines(reference, built) })
   }
 
   await browser.close()
@@ -290,7 +298,7 @@ async function main() {
   }
   console.log(
     `páginas comparadas: ${results.length}; con diferencias: ${results.filter((r) => r.hunks.length > 0).length}; ` +
-      `diferencias totales: ${total}; sin comparar: ${missing}; modo: ${options.ignoreClient ? 'sin valores de cliente' : 'completo'}`,
+      `diferencias totales: ${total}; sin comparar: ${missing}; modo: ${options.rendered ? 'renderizado en navegador' : options.ignoreClient ? 'HTML estático sin valores de cliente' : 'HTML estático completo'}`,
   )
   process.exit(total > 0 || missing > 0 ? 1 : 0)
 }
