@@ -1,0 +1,9 @@
+# Recursos con huella de contenido en el nombre (JS, CSS, imagenes): el nombre
+# cambia si cambia el contenido, asi que pueden cachearse un año sin revalidar.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Sin regla para el resto: el HTML, los iconos, logo.png, manifest.webmanifest,
+# rss.xml y search-index.json no llevan huella y conservan el valor por defecto
+# de Netlify (public, max-age=0, must-revalidate), de modo que un cambio de
+# contenido se ve en cuanto se publica.
