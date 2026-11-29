@@ -1,4 +1,3 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import type { Locator, Page } from '@playwright/test'
 import { CAPTURE_CSS, markFixedElements, unmarkFixedElements } from '../lib/capture.ts'
@@ -12,10 +11,7 @@ import { THEMES, pageById, type PageDef, type Theme } from '../lib/matrix.ts'
  * Gatsby (TARGET=gatsby, BASE_URL=http://localhost:9300) y para Astro.
  *
  *   CT_OUT          directorio de salida (por defecto golden/code-theme/<TARGET>)
- *   CT_PLUGIN_CSS   =1: inyecta (solo en la prueba) el CSS que el plugin
- *                   gatsby-remark-autolink-headers añadía al <head> de Gatsby
- *                   (golden/code-theme/autolink-headers.css). El sitio Astro no
- *                   lo emite; sirve para medir qué diferencia queda sin él.
+ *   CT_BEFORE       =1: sitio sin tema de código (los bloques son los `pre`).
  *
  * Por página, tema y ancho: `pages/` (viewport y página completa con los
  * elementos fijos ocultos) y `article/` (solo `article div.container`, la zona
@@ -26,7 +22,6 @@ import { THEMES, pageById, type PageDef, type Theme } from '../lib/matrix.ts'
 const OUT = process.env.CT_OUT
   ? path.resolve(process.cwd(), process.env.CT_OUT)
   : path.join(QA_ROOT, 'golden', 'code-theme', TARGET)
-const PLUGIN_CSS = process.env.CT_PLUGIN_CSS === '1'
 /** CT_BEFORE=1: sitio sin tema de código (no hay `.gatsby-highlight`): los bloques son los `pre`. */
 const BLOCKS = process.env.CT_BEFORE === '1' ? 'article > div.container pre' : 'article .gatsby-highlight'
 const WIDTHS = [375, 1001, 1440]
@@ -54,9 +49,6 @@ for (const def of PAGES) {
       const tag = `${def.id}-${theme}-${width}`
       test(tag, async ({ openPage }) => {
         const page = await openPage(def, { theme: theme as Theme, width })
-        if (PLUGIN_CSS) {
-          await page.addStyleTag({ content: fs.readFileSync(path.join(QA_ROOT, 'golden', 'code-theme', 'autolink-headers.css'), 'utf8') })
-        }
         await page.evaluate(() => window.scrollTo(0, 0))
         writeFile(path.join(OUT, 'pages', `${tag}-viewport.png`), await page.screenshot({ fullPage: false }))
 

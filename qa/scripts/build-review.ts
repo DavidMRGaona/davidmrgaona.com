@@ -1,11 +1,10 @@
 /**
  * Fase 9: imágenes "antes / después" para el propietario, en
- * golden/code-theme/review/. Tres columnas por imagen:
+ * golden/code-theme/review-final/. Dos columnas por imagen:
  *   antes    el sitio publicado hoy (golden/code-theme/before)
- *   después  el build actual de Astro (golden/code-theme/astro)
- *   + CSS    el build con el CSS que el plugin de anclas inyectaba en Gatsby
- *            (golden/code-theme/astro-plugincss); es lo que muestra el oráculo
- * Antes de ejecutarlo hay que generar las tres carpetas con tests/code-theme.spec.ts.
+ *   después  el build final de Astro (golden/code-theme/final-astro)
+ * Antes de ejecutarlo hay que generar las dos carpetas con tests/code-theme.spec.ts
+ * (la de "antes" con CT_BEFORE=1 contra el sitio publicado).
  * Uso: tsx scripts/build-review.ts
  */
 import fs from 'node:fs'
@@ -15,11 +14,10 @@ import { QA_ROOT } from '../lib/env.ts'
 import { writeFile } from '../lib/io.ts'
 
 const root = path.join(QA_ROOT, 'golden', 'code-theme')
-const out = path.join(root, 'review')
+const out = path.join(root, 'review-final')
 const COLUMNS = [
   ['before', 'Antes (publicado hoy)'],
-  ['astro', 'Después (build actual)'],
-  ['astro-plugincss', 'Después + CSS del plugin de anclas'],
+  ['final-astro', 'Después (resultado final)'],
 ] as const
 
 interface Item {
