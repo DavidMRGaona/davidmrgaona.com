@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readContentDocuments } from '../lib/test-support.ts'
 import {
   filterEntries,
+  foldDiacritics,
   groupByYear,
   highlightParts,
   parseIndex,
@@ -18,14 +20,23 @@ const entry = (
 
 const titles = (es: readonly SearchEntry[]) => es.map((e) => e.title)
 
-test('tokenize: minúsculas y separador \\W+ (las letras no ASCII separan)', () => {
+test('foldDiacritics: quita las marcas sin cambiar la longitud', () => {
+  assert.equal(foldDiacritics('Introducción'), 'Introduccion')
+  assert.equal(foldDiacritics('Diseño ÁÉÍÓÚ ü ¿qué?'), 'Diseno AEIOU u ¿que?')
+  assert.equal(foldDiacritics('i\u0301'), 'i\u0301') // marca suelta: se conserva
+  for (const text of ['Introducción', 'Ingeniería', 'mañana', 'plain']) {
+    assert.equal(foldDiacritics(text).length, text.length)
+  }
+})
+
+test('tokenize: minúsculas, sin diacríticos y separador \\W+', () => {
   assert.deepEqual(tokenize('Introducción al Git-Hub!'), [
-    'introducci',
-    'n',
+    'introduccion',
     'al',
     'git',
     'hub',
   ])
+  assert.deepEqual(tokenize('Diseño'), ['diseno'])
   assert.deepEqual(tokenize(' % '), [])
   assert.deepEqual(tokenize(''), [])
 })
@@ -55,10 +66,41 @@ test('las palabras clave del JSON ya no coinciden con todo', () => {
   assert.deepEqual(filterEntries(es, 'tags'), [])
 })
 
-test('acentos: introducción coincide, introduccion no (paridad)', () => {
+test('acentos: con o sin tilde en la consulta y en el índice', () => {
   const es = [entry('Introducción al desarrollo web')]
   assert.equal(filterEntries(es, 'introducción').length, 1)
-  assert.equal(filterEntries(es, 'introduccion').length, 0)
+  assert.equal(filterEntries(es, 'introduccion').length, 1)
+  assert.equal(filterEntries(es, 'INTRODUCCIÓN').length, 1)
+  const sinTilde = [entry('Diseno de sistemas')]
+  assert.equal(filterEntries(sinTilde, 'diseño').length, 1)
+  assert.equal(filterEntries(sinTilde, 'diseno').length, 1)
+})
+
+test('consultas medidas con los posts reales (tras el plegado)', () => {
+  const posts = readContentDocuments()
+    .filter((d) => d.template === 'post')
+    .map((d) => ({ slug: d.slug, title: d.title, tags: d.tags, date: '' }))
+  assert.equal(posts.length, 7)
+  const counts: Array<[string, number]> = [
+    ['lider', 1],
+    ['líder', 1],
+    ['introducción', 3],
+    ['introduccion', 3],
+    ['desarrollo', 2],
+    ['diseno', 1],
+    ['diseño', 1],
+    ['ingenieria', 1],
+    ['gestion', 1],
+    ['git hub', 0],
+    ['zzz', 0],
+    ['title', 0],
+    ['tags', 0],
+    ['%', 0],
+    ['   ', 0],
+  ]
+  for (const [query, expected] of counts) {
+    assert.equal(filterEntries(posts, query).length, expected, query)
+  }
 })
 
 test('consultas sin términos no devuelven nada', () => {
@@ -78,6 +120,19 @@ test('highlightParts: respeta mayúsculas del título y la longitud de la consul
     before: 'Hola ',
     match: 'Mun',
     after: 'do',
+  })
+  assert.deepEqual(
+    highlightParts('Introducción al desarrollo', 'introduccion'),
+    {
+      before: '',
+      match: 'Introducción',
+      after: ' al desarrollo',
+    }
+  )
+  assert.deepEqual(highlightParts('Diseño de sistemas', 'DISEÑO'), {
+    before: '',
+    match: 'Diseño',
+    after: ' de sistemas',
   })
   assert.equal(highlightParts('Hola', 'zzz'), null)
   assert.equal(highlightParts('Hola', ''), null)

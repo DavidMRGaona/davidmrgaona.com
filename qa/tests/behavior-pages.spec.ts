@@ -123,12 +123,17 @@ const listingOrder = reference.search['""']!.typed.titles
  * Diferencias aceptadas por el plan (5.3.5 y 6.3, punto 6) respecto a la
  * referencia, por consulta. Todo lo demás debe coincidir exactamente.
  */
-const ACCEPTED: Record<string, { titles?: 'listing-order' | 'none'; typedUrl?: string }> = {
+const ACCEPTED: Record<
+  string,
+  { titles?: 'listing-order' | 'none'; titlesFrom?: string; typedUrl?: string }
+> = {
   // el artefacto de indexar claves JSON (`title` coincidía con todo) no se reproduce
   '"title"': { titles: 'none' },
   // el orden dentro de un año es por fecha descendente, no el de inserción del índice
   '"d"': { titles: 'listing-order' },
   '"introducción"': { titles: 'listing-order' },
+  // mejora 7b.9: el plegado de diacríticos hace que `introduccion` dé lo mismo que `introducción`
+  '"introduccion"': { titles: 'listing-order', titlesFrom: '"introducción"' },
   '"desarrollo"': { titles: 'listing-order' },
   // encodeURIComponent en ?search=
   '"%"': { typedUrl: '/blog/?search=%25' },
@@ -140,7 +145,8 @@ for (const query of SEARCH_QUERIES) {
   const expected = reference.search[key]!
   const accepted = ACCEPTED[key] ?? {}
 
-  const expectedTitles = (titles: string[]): string[] => {
+  const expectedTitles = (typedOrLoaded: 'typed' | 'loaded'): string[] => {
+    const titles = reference.search[accepted.titlesFrom ?? key]![typedOrLoaded].titles
     if (accepted.titles === 'none') return []
     if (accepted.titles === 'listing-order') {
       return [...titles].sort((a, b) => listingOrder.indexOf(a) - listingOrder.indexOf(b))
@@ -157,7 +163,7 @@ for (const query of SEARCH_QUERIES) {
 
     expect(state.inputValue).toBe(expected.typed.inputValue)
     expect(state.url).toBe(accepted.typedUrl ?? expected.typed.url)
-    const want = expectedTitles(expected.typed.titles)
+    const want = expectedTitles('typed')
     expect(state.titles).toEqual(want)
     expect(state.noResults).toBe(want.length === 0 && query !== '')
     expect(state.years).toEqual(want.length > 0 ? ['2023'] : [])
@@ -173,13 +179,59 @@ for (const query of SEARCH_QUERIES) {
 
     expect(state.inputValue).toBe(expected.loaded.inputValue)
     expect(state.url).toBe(expected.loaded.url)
-    const want = expectedTitles(expected.loaded.titles)
+    const want = expectedTitles('loaded')
     expect(state.titles).toEqual(want)
     expect(state.noResults).toBe(want.length === 0 && query !== '')
     expect(o.pageErrors).toEqual([])
     expect(realConsoleErrors(o)).toEqual([])
   })
 }
+
+/** Valores esperados tras la fase 7b (5.3.5), medidos con el índice real. */
+const SEARCH_AFTER_7B: Array<[string, number]> = [
+  ['lider', 1],
+  ['líder', 1],
+  ['introducción', 3],
+  ['introduccion', 3],
+  ['INTRODUCCIÓN', 3],
+  ['desarrollo', 2],
+  ['diseno', 1],
+  ['diseño', 1],
+  ['ingenieria', 1],
+  ['gestion', 1],
+  ['git hub', 0],
+  ['zzz', 0],
+  ['title', 0],
+  ['tags', 0],
+  ['%', 0],
+  ['   ', 0],
+]
+
+for (const [query, count] of SEARCH_AFTER_7B) {
+  test(`búsqueda tras 7b.9 ${JSON.stringify(query)}: ${count} resultado(s)`, async ({ browser }) => {
+    const o = await open(browser, '/blog/', { clock: CLOCK_BADGE })
+    await indexLoaded(o)
+    await o.page.locator('#search').fill(query)
+    await o.page.waitForTimeout(200)
+    const state = await searchState(o.page)
+    expect(state.titles).toHaveLength(count)
+    expect(state.noResults).toBe(count === 0)
+    expect(o.pageErrors).toEqual([])
+  })
+}
+
+test('búsqueda: con o sin tilde se obtienen los mismos posts y se resalta el texto acentuado', async ({ browser }) => {
+  const o = await open(browser, '/blog/', { clock: CLOCK_BADGE })
+  await indexLoaded(o)
+  const titlesFor = async (query: string): Promise<string[]> => {
+    await o.page.locator('#search').fill(query)
+    return (await searchState(o.page)).titles
+  }
+  expect(await titlesFor('introduccion')).toEqual(await titlesFor('introducción'))
+  expect(await titlesFor('diseno')).toEqual(await titlesFor('diseño'))
+  await o.page.locator('#search').fill('introduccion')
+  expect((await searchState(o.page)).highlighted).toEqual(['Introducción'])
+})
 
 test('búsqueda: la URL cambia al escribir y NO cambia al vaciar el campo', async ({ browser }) => {
   const o = await open(browser, '/blog/')
