@@ -164,6 +164,52 @@ test('shell: el tema se aplica aunque sessionStorage esté bloqueado', () => {
   assert.equal(result.classes.has('light'), true)
 })
 
+// --- switcher-state.js ---------------------------------------------------
+
+function runSwitcher(local: Store) {
+  const label = { textContent: 'Dark' }
+  const image = { dataset: { sunSrc: '/sun.png' }, src: '/moon.png' }
+  const button = {
+    querySelector: (selector: string) =>
+      selector === 'span' ? label : selector === 'img' ? image : null,
+  }
+  run(load('switcher-state'), {
+    localStorage: local,
+    document: {
+      querySelector: (selector: string) =>
+        selector === 'button.theme-switcher' ? button : null,
+    },
+  })
+  return { label: label.textContent, src: image.src }
+}
+
+test('switcher: con tema light guardado deja "Light" y el sol', () => {
+  assert.deepEqual(runSwitcher(store({ theme: 'light' })), {
+    label: 'Light',
+    src: '/sun.png',
+  })
+})
+
+test('switcher: sin tema, con dark, valores corruptos o almacenamiento bloqueado no cambia nada', () => {
+  for (const local of [
+    store({}),
+    store({ theme: 'dark' }),
+    store({ theme: 'blue' }),
+    blocked,
+  ]) {
+    assert.deepEqual(runSwitcher(local), { label: 'Dark', src: '/moon.png' })
+  }
+})
+
+test('switcher: sin el botón en el documento no falla', () => {
+  assert.doesNotThrow(() =>
+    run(load('switcher-state'), {
+      localStorage: store({ theme: 'light' }),
+      document: { querySelector: () => null },
+    })
+  )
+})
+
 // --- categories-state.js -------------------------------------------------
 
 interface FakeCategory {
