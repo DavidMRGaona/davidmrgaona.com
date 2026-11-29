@@ -1,13 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro'
 import Posts from '../../components/Posts.astro'
-import { pageSeo, toPostItems } from '../../lib/page-props.ts'
+import { notesDescription, pageSeo, toPostItems } from '../../lib/page-props.ts'
 import { getNotes } from '../../lib/posts.ts'
 
 const notes = toPostItems(await getNotes())
 ---
 
-<Layout seo={pageSeo('Notes', Astro.url.pathname)}>
+<Layout seo={pageSeo('Notes', Astro.url.pathname, notesDescription)}>
   <article class="blog-page">
     <header>
       <div class="container">

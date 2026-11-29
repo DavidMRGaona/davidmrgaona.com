@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { buildCategoryTree, toSummary } from './post-model.ts'
 import type { EntryLike } from './post-model.ts'
 import {
+  blogDescription,
+  notesDescription,
   composeTitle,
   homeSeo,
   pageSeo,
@@ -72,6 +74,16 @@ test('pageSeo lleva la ruta solo si se indica (la 404 no tiene)', () => {
     path: '/notes/',
   })
   assert.equal('path' in pageSeo('404'), false)
+  assert.equal('description' in pageSeo('404'), false)
+})
+
+test('los listados llevan su descripción propia', () => {
+  assert.equal(
+    pageSeo('Notes', '/notes/', notesDescription).description,
+    'Notas, reflexiones y cualquier otra cosa que quiera escribir.'
+  )
+  assert.ok(blogDescription.startsWith('Tutoriales, artículos técnicos'))
+  assert.ok(blogDescription.endsWith('desarrollo que he escrito.'))
 })
 
 test('postSeo no añade sufijo y lleva ruta y extracto', () => {

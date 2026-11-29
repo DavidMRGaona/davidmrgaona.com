@@ -41,11 +41,25 @@ export function homeSeo(): SeoProps {
 }
 
 /** Páginas con título compuesto y descripción por defecto del sitio. */
-export function pageSeo(title: string, path?: string): SeoProps {
-  return path === undefined
-    ? { title: composeTitle(title) }
-    : { title: composeTitle(title), path }
+export function pageSeo(
+  title: string,
+  path?: string,
+  description?: string
+): SeoProps {
+  return {
+    title: composeTitle(title),
+    ...(path === undefined ? {} : { path }),
+    ...(description === undefined ? {} : { description }),
+  }
 }
+
+/** `customDescription` de `blog.jsx:42` (el original la ignoraba). */
+export const blogDescription =
+  'Tutoriales, artículos técnicos, snippets, materiales de referencia y todos los recursos relacionados con el desarrollo que he escrito.'
+
+/** `customDescription` de `notes.jsx:41` (el original la ignoraba). */
+export const notesDescription =
+  'Notas, reflexiones y cualquier otra cosa que quiera escribir.'
 
 export function tagSeo(tag: string, path: string): SeoProps {
   return pageSeo(`Posts tagged: ${tag}`, path)
