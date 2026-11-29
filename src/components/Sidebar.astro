@@ -1,0 +1,60 @@
+---
+import Caret from './icons/Caret.astro'
+import File from './icons/File.astro'
+import Minus from './icons/Minus.astro'
+import { isActive } from './route'
+import type { SidebarCategory } from './types'
+
+interface Props {
+  /** Ruta actual (`Astro.url.pathname`). */
+  pathname: string
+  /** Árbol de categorías (orden `Array.sort()`), posts por fecha descendente. */
+  categories: SidebarCategory[]
+}
+
+const { pathname, categories } = Astro.props
+
+// Estado inicial: todas cerradas salvo las que contienen el post actual.
+const items = categories.map((category) => ({
+  ...category,
+  open: category.posts.some((post) => isActive(pathname, post.href)),
+}))
+---
+
+<aside class="sidebar">
+  <div class="title">
+    <span>Categorias</span>
+    <button class="collapse-categories" title="Contraer Categorias">
+      <div>
+        <Minus />
+      </div>
+    </button>
+  </div>
+
+  <div class="categories">
+    {items.map((category) => (
+      <>
+        <button class="category">
+          <Caret position={category.open ? 'down' : 'right'} />
+          <span>{category.name}</span>
+        </button>
+
+        <nav class={category.open ? '' : 'collapsed'}>
+          {category.posts.map((post) => {
+            const active = isActive(pathname, post.href)
+            return (
+              <a
+                href={post.href}
+                class={active ? 'active' : undefined}
+                aria-current={active ? 'page' : undefined}
+              >
+                <File />
+                <span>{post.title}</span>
+              </a>
+            )
+          })}
+        </nav>
+      </>
+    ))}
+  </div>
+</aside>

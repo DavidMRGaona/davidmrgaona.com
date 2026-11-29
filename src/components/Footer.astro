@@ -1,0 +1,38 @@
+---
+import gatsby from '../assets/gatsby.png'
+import github from '../assets/nav-github.png'
+import netlify from '../assets/netlify.png'
+
+const internalLinks = [{ url: '/rss.xml', label: 'RSS' }]
+const madeWithLinks = [
+  { url: 'https://www.gatsbyjs.org/', label: 'Gatsby', icon: gatsby },
+  { url: 'https://github.com/davidmrgaona', label: 'GitHub', icon: github },
+  { url: 'https://www.netlify.com', label: 'Netlify', icon: netlify },
+]
+---
+
+<footer class="footer">
+  <section>
+    <nav>
+      <span class="desktop-only">Hecho por David M. Ramos</span>
+      {internalLinks.map((link) => (
+        <a href={link.url} target="_blank" rel="noopener noreferrer">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+    <nav>
+      {madeWithLinks.map((link) => (
+        <a
+          href={link.url}
+          title={link.label}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{link.label}</span>
+          <img src={link.icon.src} alt={link.label} />
+        </a>
+      ))}
+    </nav>
+  </section>
+</footer>

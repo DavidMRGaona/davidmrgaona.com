@@ -1,0 +1,18 @@
+---
+import type { PostItem } from './types'
+
+interface Props {
+  post: PostItem
+}
+
+const { post } = Astro.props
+const dataDate = post.dateLong ?? post.dateIso
+---
+
+<a href={post.href} class="post" data-date={dataDate}>
+  <span>
+    <span class="new-badge"></span>
+    <h3>{post.title}</h3>
+  </span>
+  <div>{post.dateShort && <time>{post.dateShort}</time>}</div>
+</a>
