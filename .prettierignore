@@ -2,7 +2,6 @@ node_modules
 .astro
 dist
 content
-legacy-gatsby
 qa
 public/icons
 public/manifest.webmanifest

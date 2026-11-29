@@ -10,7 +10,6 @@ export default defineConfig(
     'dist/',
     'public/',
     'content/',
-    'legacy-gatsby/',
     'qa/',
     'docs/',
     'design-artifacts/',
