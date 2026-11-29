@@ -7,7 +7,12 @@ import { fileURLToPath } from 'node:url'
  *
  *   TARGET        gatsby | astro                (por defecto: gatsby)
  *   BASE_URL      URL base; por defecto la del TARGET
- *   REFERENCE_DIR directorio con las capturas de referencia (lectura)
+ *   REFERENCE     gatsby | astro: contra qué referencia se comparan (y dónde se
+ *                 escriben) las capturas PNG; por defecto gatsby. Con astro las
+ *                 capturas viven en golden/astro/ (referencia propia del sitio
+ *                 migrado; su manifiesto es golden/manifest-astro.json). DOM,
+ *                 estilos, comportamiento y URLs siguen leyéndose de golden/gatsby/.
+ *   REFERENCE_DIR directorio con la referencia de Gatsby (lectura)
  *   OUT_DIR       directorio de salida de DOM, estilos y comportamiento
  *   SNAPSHOT_DIR  directorio donde toHaveScreenshot lee/escribe capturas
  */
@@ -39,8 +44,25 @@ export const OUT_DIR = process.env.OUT_DIR
   ? abs(process.env.OUT_DIR)
   : path.join(QA_ROOT, 'golden', TARGET)
 
-/** Capturas: en modo gatsby se escriben en la referencia; en astro se leen de ella. */
-export const SNAPSHOT_DIR = process.env.SNAPSHOT_DIR ? abs(process.env.SNAPSHOT_DIR) : REFERENCE_DIR
+export type Reference = 'gatsby' | 'astro'
+
+export const REFERENCE: Reference = (process.env.REFERENCE ?? 'gatsby') as Reference
+if (REFERENCE !== 'gatsby' && REFERENCE !== 'astro') {
+  throw new Error(`REFERENCE inválido: ${REFERENCE} (usa gatsby o astro)`)
+}
+
+/** Referencia de capturas PNG de Astro (propia del sitio migrado). */
+export const ASTRO_REFERENCE_DIR = path.join(QA_ROOT, 'golden', 'astro')
+
+/**
+ * Capturas: en modo gatsby se escriben en la referencia; en astro se leen de ella.
+ * Con REFERENCE=astro apuntan a golden/astro/ (salvo que se fije SNAPSHOT_DIR).
+ */
+export const SNAPSHOT_DIR = process.env.SNAPSHOT_DIR
+  ? abs(process.env.SNAPSHOT_DIR)
+  : REFERENCE === 'astro'
+    ? ASTRO_REFERENCE_DIR
+    : REFERENCE_DIR
 
 /** HAR de fuentes de Google, grabado una vez y reproducido siempre. */
 export const FONTS_HAR = process.env.FONTS_HAR

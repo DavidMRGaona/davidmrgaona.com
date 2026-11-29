@@ -9,11 +9,12 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from '@playwright/test'
-import { BASE_URL, PRODUCTION_URL, QA_ROOT, REFERENCE_DIR } from '../lib/env.ts'
+import { ASTRO_REFERENCE_DIR, BASE_URL, PRODUCTION_URL, QA_ROOT, REFERENCE, REFERENCE_DIR } from '../lib/env.ts'
 import { writeJson } from '../lib/io.ts'
 import { CLOCK_BADGE, CLOCK_DEFAULT, COLORS, PAGES, THEMES, WIDTHS, buildCaptureCases } from '../lib/matrix.ts'
 
-const MANIFEST = path.join(QA_ROOT, 'golden', 'manifest.json')
+const ASTRO = REFERENCE === 'astro'
+const MANIFEST = path.join(QA_ROOT, 'golden', ASTRO ? 'manifest-astro.json' : 'manifest.json')
 const REF_WORKTREE = process.env.REF_WORKTREE ?? path.resolve(QA_ROOT, '..', '..', 'davidmrgaona.com-gatsby-ref')
 
 const sha256 = (file: string) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
@@ -37,7 +38,7 @@ const run = (cmd: string, args: string[], cwd?: string) =>
 if (process.argv[2] === '--verify') {
   const dir = path.resolve(process.argv[3])
   const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))
-  const actual = hashes(dir)
+  const actual = ASTRO ? Object.fromEntries(Object.entries(hashes(dir)).filter(([f]) => f.endsWith('.png'))) : hashes(dir)
   const expected: Record<string, string> = manifest.files
   const names = new Set([...Object.keys(actual), ...Object.keys(expected)])
   let bad = 0
@@ -59,6 +60,36 @@ async function productionReachable(): Promise<{ reachable: boolean; detail: stri
     const err = e as Error & { cause?: { code?: string } }
     return { reachable: false, detail: `${err.name}: ${err.cause?.code ?? err.message}` }
   }
+}
+
+if (ASTRO) {
+  // Referencia propia del sitio Astro: solo las capturas PNG de golden/astro/ (no los volcados de fases anteriores).
+  const browserA = await chromium.launch()
+  const chromiumA = browserA.version()
+  await browserA.close()
+  const pngs = Object.fromEntries(Object.entries(hashes(ASTRO_REFERENCE_DIR)).filter(([f]) => f.endsWith('.png')))
+  const casesA = buildCaptureCases()
+  const manifestA = {
+    description: 'Referencia propia del sitio Astro (capturas PNG). Los hashes son sha256 de cada PNG bajo qa/golden/astro/.',
+    reference: {
+      commit: run('git', ['rev-parse', 'HEAD']),
+      contentSubmodule: run('git', ['-C', path.join(QA_ROOT, '..', 'content'), 'rev-parse', 'HEAD']),
+      servedAt: BASE_URL,
+    },
+    environment: {
+      nodeQa: process.version,
+      playwright: JSON.parse(fs.readFileSync(path.join(QA_ROOT, 'node_modules/@playwright/test/package.json'), 'utf8')).version,
+      chromium: chromiumA,
+      platform: `${process.platform}-${process.arch}`,
+      os: run('uname', ['-sr']),
+    },
+    capture: { cases: casesA.length, screenshots: casesA.length * 2, note: 'Solo valen para el mismo sistema operativo y versión de Chromium.' },
+    counts: { files: Object.keys(pngs).length },
+    files: pngs,
+  }
+  writeJson(MANIFEST, manifestA)
+  console.log(`manifest-astro.json: ${manifestA.counts.files} PNG`)
+  process.exit(0)
 }
 
 const browser = await chromium.launch()
