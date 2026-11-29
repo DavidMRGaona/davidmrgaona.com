@@ -99,13 +99,12 @@ if (input && results) {
   input.addEventListener('input', () => {
     const query = input.value
     input.setAttribute('value', query) // como el campo controlado original
-    // Con el campo vacío la URL no cambia (paridad con la referencia).
-    if (query) {
-      history.pushState(
-        null,
-        '',
-        `${BLOG_URL}?search=${encodeURIComponent(query)}`
-      )
+    // Con el campo vacío la URL vuelve a `/blog/` (sin conservar `?search=`).
+    const url = query
+      ? `${BLOG_URL}?search=${encodeURIComponent(query)}`
+      : BLOG_URL
+    if (location.pathname + location.search !== url) {
+      history.pushState(null, '', url)
     }
     render(query)
   })

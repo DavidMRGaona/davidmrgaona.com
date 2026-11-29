@@ -233,7 +233,7 @@ test('búsqueda: con o sin tilde se obtienen los mismos posts y se resalta el te
   expect((await searchState(o.page)).highlighted).toEqual(['Introducción'])
 })
 
-test('búsqueda: la URL cambia al escribir y NO cambia al vaciar el campo', async ({ browser }) => {
+test('búsqueda: la URL cambia al escribir y vuelve a /blog/ al vaciar el campo', async ({ browser }) => {
   const o = await open(browser, '/blog/')
   await indexLoaded(o)
   const input = o.page.locator('#search')
@@ -250,10 +250,28 @@ test('búsqueda: la URL cambia al escribir y NO cambia al vaciar el campo', asyn
   await input.fill('')
   await o.page.waitForTimeout(200)
   const cleared = await searchState(o.page)
-  expect(cleared.url).toBe(reference.clearSearch.steps[2]!.url) // /blog/?search=lid
+  // mejora 7b.10: la referencia dejaba `/blog/?search=lid`; ahora vuelve a `/blog/`
+  expect(cleared.url).toBe('/blog/')
   expect(cleared.inputValue).toBe('')
   expect(cleared.titles).toEqual(reference.clearSearch.steps[2]!.titles)
+  expect(cleared.titles).toEqual(listingOrder)
+  expect(cleared.years).toEqual(['2023'])
   expect(cleared.noResults).toBe(false)
+
+  // escribir de nuevo y borrar otra vez; vaciar un campo ya vacío no añade entradas
+  await input.fill('zzz')
+  await input.fill('')
+  expect((await searchState(o.page)).url).toBe('/blog/')
+  const entries = await o.page.evaluate(() => history.length)
+  await input.fill('')
+  expect(await o.page.evaluate(() => history.length)).toBe(entries)
+
+  // al recargar tras borrar, el listado completo (sin consulta)
+  await o.page.reload()
+  await indexLoaded(o)
+  const reloaded = await searchState(o.page)
+  expect(reloaded.inputValue).toBe('')
+  expect(reloaded.titles).toEqual(listingOrder)
 })
 
 test('búsqueda: cada pulsación añade una entrada al historial y se codifica la URL', async ({ browser }) => {
