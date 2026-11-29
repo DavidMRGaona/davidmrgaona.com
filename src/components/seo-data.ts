@@ -79,7 +79,8 @@ export function buildSeo(site: SiteSeoConfig, props: SeoProps): SeoData {
     title,
     description,
     image,
-    ogUrl: isPost ? url : site.siteUrl,
+    // La URL propia de la página; sin ruta (404) se conserva la home.
+    ogUrl: canonical ?? site.siteUrl,
     canonical,
     isPost,
     jsonLd,
