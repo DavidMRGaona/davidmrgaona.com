@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro'
 import Posts from '../../components/Posts.astro'
 import { getSidebarCategories } from '../../lib/layout-data.ts'
 import { pageSeo, toPostItems } from '../../lib/page-props.ts'
+import { postsFoundMessage } from '../../lib/post-model.ts'
 import { getCategoryPages } from '../../lib/posts.ts'
 import type { TermPage } from '../../lib/posts.ts'
 
@@ -19,7 +20,6 @@ export async function getStaticPaths() {
 
 const { term, posts, count } = Astro.props.page
 const categories = await getSidebarCategories()
-const found = count === 1 ? ' artículo encontrado.' : ' artículos encontrados.'
 ---
 
 <Layout seo={pageSeo(term.name, Astro.url.pathname)} categories={categories}>
@@ -29,7 +29,7 @@ const found = count === 1 ? ' artículo encontrado.' : ' artículos encontrados.
         <h1>{term.name}</h1>
         <p class="description">
           <span class="count">{count}</span>
-          {found}
+          {postsFoundMessage(count)}
         </p>
       </div>
     </header>

@@ -63,7 +63,7 @@ test('títulos compuestos con el sufijo del sitio', () => {
   })
   assert.deepEqual(homeSeo(), { title: 'David M. Ramos Gaona', path: '/' })
   assert.deepEqual(tagSeo('Introducción', '/tags/introduccion/'), {
-    title: 'Posts tagged: Introducción | David M. Ramos Gaona',
+    title: 'Etiquetados como: Introducción | David M. Ramos Gaona',
     path: '/tags/introduccion/',
   })
 })

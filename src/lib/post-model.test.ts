@@ -110,7 +110,7 @@ test('colisión de slugs entre tags distintos', () => {
 })
 
 test('mensaje de recuento', () => {
-  assert.equal(postsFoundMessage(1), ' post found.')
-  assert.equal(postsFoundMessage(0), ' posts found.')
-  assert.equal(postsFoundMessage(3), ' posts found.')
+  assert.equal(postsFoundMessage(1), ' artículo encontrado.')
+  assert.equal(postsFoundMessage(0), ' artículos encontrados.')
+  assert.equal(postsFoundMessage(3), ' artículos encontrados.')
 })

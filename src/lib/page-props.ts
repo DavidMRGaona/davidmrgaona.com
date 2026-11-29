@@ -61,8 +61,9 @@ export const blogDescription =
 export const notesDescription =
   'Notas, reflexiones y cualquier otra cosa que quiera escribir.'
 
+/** Página de etiqueta: `Etiquetados como: <tag>` con su ruta. */
 export function tagSeo(tag: string, path: string): SeoProps {
-  return pageSeo(`Posts tagged: ${tag}`, path)
+  return pageSeo(`Etiquetados como: ${tag}`, path)
 }
 
 /** Post: título sin sufijo y extracto autogenerado como descripción. */

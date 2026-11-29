@@ -166,7 +166,7 @@ export function postsInCategory(
   )
 }
 
-/** ` post found.` / ` posts found.` (texto de las páginas de tag y categoría). */
+/** ` artículo encontrado.` / ` artículos encontrados.` (texto de las páginas de tag y categoría). */
 export function postsFoundMessage(count: number): string {
-  return count === 1 ? ' post found.' : ' posts found.'
+  return count === 1 ? ' artículo encontrado.' : ' artículos encontrados.'
 }
