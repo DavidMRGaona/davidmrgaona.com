@@ -10,7 +10,7 @@ export async function applyState(page: Page, state: StateId): Promise<void> {
     case 'default':
       return
     case 'sidebar-collapsed':
-      await page.locator('button[title="Collapse Sidebar"]').click()
+      await page.locator('button[title="Contraer barra lateral"]').click()
       break
     case 'categories-open': {
       const buttons = page.locator('.sidebar .categories > button.category')

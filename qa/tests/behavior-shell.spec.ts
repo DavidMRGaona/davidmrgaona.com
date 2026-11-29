@@ -186,7 +186,7 @@ test('localStorage y estado visible tras cada interacción coinciden con behavio
   for (const s of actual) expect(s.sessionStorage).toEqual({})
 
   // Colapsar la barra: la referencia no persiste (pasos 8 y 9); con D3 sí, en sessionStorage.
-  await page.locator('button[title="Collapse Sidebar"]').click()
+  await page.locator('button[title="Contraer barra lateral"]').click()
   let state = await shellState(page)
   expect(state.localStorage).toEqual(golden.storage[7]!.localStorage)
   expect(state.sessionStorage).toEqual({ sidebar: 'collapsed' })
@@ -704,10 +704,10 @@ test.describe('hamburguesa', () => {
   test('alterna collapsed en div.theme y guarda sessionStorage.sidebar', async ({ openPage }) => {
     const page = await openPage(ME, { theme: 'dark' })
     expect(await classes(page)).toEqual(['dark', 'theme'])
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     expect(await classes(page)).toEqual(['collapsed', 'dark', 'theme'])
     expect(await session(page, 'sidebar')).toBe('collapsed')
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     expect(await classes(page)).toEqual(['dark', 'theme'])
     expect(await session(page, 'sidebar')).toBe('expanded')
     expect((await shellState(page)).localStorage).toEqual({ theme: 'dark' })
@@ -717,13 +717,13 @@ test.describe('hamburguesa', () => {
     openPage,
   }) => {
     const page = await openPage(ME, { theme: 'light' })
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     await page.reload()
     expect(await classes(page)).toEqual(['collapsed', 'light', 'theme'])
 
     await page.goto(new URL(NOTES.url, BASE_URL).toString())
     expect(await classes(page)).toEqual(['collapsed', 'light', 'no-sidebar', 'theme'])
-    expect(await page.locator('button[title="Collapse Sidebar"]').count()).toBe(0)
+    expect(await page.locator('button[title="Contraer barra lateral"]').count()).toBe(0)
     expect((await shellState(page)).bodyBackground).toBe('white')
 
     await page.locator('.theme-switcher').click() // light -> dark en una ruta no-sidebar y colapsada
@@ -732,14 +732,14 @@ test.describe('hamburguesa', () => {
     await page.goto(new URL(POST_URL, BASE_URL).toString())
     expect(await classes(page)).toEqual(['collapsed', 'dark', 'theme'])
     // expandir de nuevo y navegar: ya no queda colapsada
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     await page.goto(new URL(NOTES.url, BASE_URL).toString())
     expect(await classes(page)).toEqual(['dark', 'no-sidebar', 'theme'])
   })
 
   test('el colapso no se conserva en otra pestaña', async ({ browser }) => {
     const { context, page } = await openRaw(browser, ME.url)
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     const other = await context.newPage()
     await other.goto(new URL(ME.url, BASE_URL).toString())
     expect(await classes(other)).toEqual(['dark', 'theme'])
@@ -800,7 +800,7 @@ test.describe('robustez del almacenamiento', () => {
     await page.locator('.sidebar .categories > button.category').first().click()
     expect((await openNames(page)).length).toBe(1)
     // hamburguesa
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     expect(await classes(page)).toEqual(['collapsed', 'light', 'theme'])
     expect(errors).toEqual([])
     await context.close()
@@ -816,7 +816,7 @@ test.describe('robustez del almacenamiento', () => {
     })
     expect(await classes(page)).toEqual(['light', 'theme'])
     expect((await openNames(page)).length).toBeGreaterThan(0)
-    await page.locator('button[title="Collapse Sidebar"]').click()
+    await page.locator('button[title="Contraer barra lateral"]').click()
     expect(await classes(page)).toEqual(['collapsed', 'light', 'theme'])
     expect(errors).toEqual([])
     await context.close()
