@@ -3,7 +3,13 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Sin regla para el resto: el HTML, los iconos, logo.png, manifest.webmanifest,
-# rss.xml y search-index.json no llevan huella y conservan el valor por defecto
-# de Netlify (public, max-age=0, must-revalidate), de modo que un cambio de
+# Netlify sirve .webmanifest como application/octet-stream; el tipo correcto
+# es application/manifest+json. Solo cambia el tipo: el archivo es el mismo y
+# conserva el Cache-Control por defecto.
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+
+# Sin regla para el resto: el HTML, los iconos, logo.png, rss.xml y
+# search-index.json no llevan huella y conservan el valor por defecto de
+# Netlify (public, max-age=0, must-revalidate), de modo que un cambio de
 # contenido se ve en cuanto se publica.
