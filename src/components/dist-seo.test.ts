@@ -38,6 +38,15 @@ describe('canonical y og:url en dist', { skip: !fs.existsSync(dist) }, () => {
     }
   })
 
+  it('ninguna página lleva <meta name="image"> y todas conservan og:image', () => {
+    for (const file of [...pages(dist), path.join(dist, '404.html')]) {
+      const html = fs.readFileSync(file, 'utf8')
+      assert.ok(!html.includes('<meta name="image"'), file)
+      assert.ok(html.includes('<meta property="og:image"'), file)
+      assert.ok(html.includes('<meta name="twitter:image"'), file)
+    }
+  })
+
   it('la 404 no lleva canonical', () => {
     const html = fs.readFileSync(path.join(dist, '404.html'), 'utf8')
     assert.ok(!html.includes('rel="canonical"'))
