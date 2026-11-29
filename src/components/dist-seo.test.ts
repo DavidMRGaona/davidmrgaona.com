@@ -51,4 +51,20 @@ describe('canonical y og:url en dist', { skip: !fs.existsSync(dist) }, () => {
     const html = fs.readFileSync(path.join(dist, '404.html'), 'utf8')
     assert.ok(!html.includes('rel="canonical"'))
   })
+
+  it('cada página tiene exactamente un script de analítica con sus atributos', () => {
+    const { scriptUrl, websiteId, domain } = siteConfig.analytics
+    const tag = `<script defer src="${scriptUrl}" data-website-id="${websiteId}" data-domains="${domain}" data-do-not-track="true" data-exclude-search="true"></script>`
+    const files = [...pages(dist), path.join(dist, '404.html')]
+    assert.ok(files.length >= 48, `solo ${files.length} páginas`)
+    for (const file of files) {
+      const html = fs.readFileSync(file, 'utf8')
+      const scripts =
+        html.match(/<script\b[^>]*\bdata-website-id=[^>]*>/g) ?? []
+      assert.deepEqual(scripts, [tag.replace('></script>', '>')], file)
+      assert.equal(html.split(scriptUrl).length - 1, 1, file)
+      const head = html.slice(0, html.indexOf('</head>'))
+      assert.ok(head.includes(scriptUrl), `${file}: fuera de <head>`)
+    }
+  })
 })
