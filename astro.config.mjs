@@ -1,0 +1,24 @@
+import { defineConfig } from 'astro/config'
+import sitemap from '@astrojs/sitemap'
+import { unified } from '@astrojs/markdown-remark'
+import rehypeExternalLinks from 'rehype-external-links'
+
+export default defineConfig({
+  site: 'https://www.davidmrgaona.com',
+  trailingSlash: 'always',
+  build: { format: 'directory', inlineStylesheets: 'always' },
+  compressHTML: 'jsx',
+  devToolbar: { enabled: false },
+  prefetch: false,
+  markdown: {
+    processor: unified({
+      gfm: true,
+      smartypants: false,
+      rehypePlugins: [
+        [rehypeExternalLinks, { target: '_blank', rel: ['nofollow'] }],
+      ],
+    }),
+    syntaxHighlight: false,
+  },
+  integrations: [sitemap()],
+})

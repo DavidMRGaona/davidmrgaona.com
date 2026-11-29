@@ -54,9 +54,9 @@ typings/
 # dotenv environment variable files
 .env*
 
-# gatsby files
-.cache/
-public
+# astro build output and generated types
+dist/
+.astro/
 
 # Mac files
 .DS_Store
@@ -68,3 +68,10 @@ yarn-error.log
 
 # Yarn Integrity file
 .yarn-integrity
+
+# QA harness (generated artifacts)
+qa/golden/gatsby/
+qa/golden/astro/
+qa/test-results/
+qa/node_modules/
+qa/golden-gatsby-*
