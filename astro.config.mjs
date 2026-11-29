@@ -4,6 +4,8 @@ import sitemap from '@astrojs/sitemap'
 import { unified } from '@astrojs/markdown-remark'
 import rehypeExternalLinks from 'rehype-external-links'
 import { loadLastmod } from './src/lib/lastmod.ts'
+import { rehypeAnchors } from './src/lib/rehype-anchors.ts'
+import { rehypeCode } from './src/lib/rehype-code.ts'
 
 // Fechas del frontmatter (no la del build): el sitemap es reproducible.
 const lastmod = loadLastmod('./content')
@@ -24,6 +26,10 @@ export default defineConfig({
           rehypeExternalLinks,
           { rel: ['nofollow'], properties: { target: '_blank' } },
         ],
+        // Tema de código y anclas (fase 9): HTML de gatsby-remark-prismjs y
+        // gatsby-remark-autolink-headers. El feed no los lleva (markdown.ts).
+        rehypeCode,
+        rehypeAnchors,
       ],
     }),
     syntaxHighlight: false,

@@ -105,7 +105,28 @@ const pageBody = (html: string, slug: string): Promise<string> =>
     ({ source, id }) => {
       const doc = new DOMParser().parseFromString(source, 'text/html')
       const el = Array.from(doc.querySelectorAll('div.container')).find((d) => d.id === id)
-      return el ? el.innerHTML : '<<sin cuerpo>>'
+      if (!el) return '<<sin cuerpo>>'
+      // Fase 9: las páginas llevan anclas, estilo en las cabeceras, bloques
+      // `.gatsby-highlight` y `language-text` en el código en línea; el feed, no
+      // (ver src/lib/markdown.ts). Se lleva el cuerpo a la forma simple antes de comparar.
+      el.querySelectorAll('a.anchor').forEach((a) => a.remove())
+      el.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((h) => h.removeAttribute('style'))
+      el.querySelectorAll('div.gatsby-highlight').forEach((box) => {
+        const pre = box.querySelector('pre')
+        const code = pre?.querySelector('code')
+        if (!pre || !code) return
+        const lang = box.getAttribute('data-language') ?? 'text'
+        const simple = document.createElement('pre')
+        const inner = document.createElement('code')
+        inner.className = `language-${lang}`
+        inner.textContent = (code.textContent ?? '') + '\n'
+        simple.appendChild(inner)
+        box.replaceWith(simple)
+      })
+      el.querySelectorAll('code.language-text').forEach((c) => {
+        c.removeAttribute('class')
+      })
+      return el.innerHTML
     },
     { source: html, id: `/${slug}/` },
   )
