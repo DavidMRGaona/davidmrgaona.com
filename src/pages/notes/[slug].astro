@@ -20,7 +20,7 @@ const { note, entry } = Astro.props.detail
 const { Content } = await render(entry)
 ---
 
-<Layout seo={pageSeo(note.title)}>
+<Layout seo={pageSeo(note.title, Astro.url.pathname)}>
   <article id={note.id}>
     <header>
       <div class="container" style="padding-bottom:0">

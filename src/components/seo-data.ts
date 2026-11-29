@@ -12,6 +12,8 @@ export interface SeoData {
   description: string
   image: string
   ogUrl: string
+  /** URL canónica absoluta; `undefined` en páginas sin ruta (la 404). */
+  canonical: string | undefined
   isPost: boolean
   jsonLd: Record<string, unknown>[]
 }
@@ -22,14 +24,17 @@ export function buildSeo(site: SiteSeoConfig, props: SeoProps): SeoData {
   let title: string
   let description: string
   let url = site.siteUrl
+  let canonical: string | undefined
 
   if (props.post) {
     title = props.post.title || site.title
     description = props.post.excerpt || site.description
     url = `${site.siteUrl}${props.post.path}`
+    canonical = url
   } else {
     title = props.title || site.title
     description = props.description || site.description
+    if (props.path !== undefined) canonical = `${site.siteUrl}${props.path}`
   }
 
   const image = `${site.siteUrl}${site.siteLogo}`
@@ -75,6 +80,7 @@ export function buildSeo(site: SiteSeoConfig, props: SeoProps): SeoData {
     description,
     image,
     ogUrl: isPost ? url : site.siteUrl,
+    canonical,
     isPost,
     jsonLd,
   }

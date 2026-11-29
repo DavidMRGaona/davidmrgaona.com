@@ -22,7 +22,7 @@ const { term, posts, count } = Astro.props.page
 const categories = await getSidebarCategories()
 ---
 
-<Layout seo={tagSeo(term.name)} categories={categories}>
+<Layout seo={tagSeo(term.name, Astro.url.pathname)} categories={categories}>
   <article>
     <header>
       <div class="container">

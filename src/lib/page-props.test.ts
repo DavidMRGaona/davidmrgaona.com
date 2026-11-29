@@ -59,10 +59,19 @@ test('títulos compuestos con el sufijo del sitio', () => {
   assert.deepEqual(pageSeo('Artículos'), {
     title: 'Artículos | David M. Ramos Gaona',
   })
-  assert.deepEqual(homeSeo(), { title: 'David M. Ramos Gaona' })
-  assert.deepEqual(tagSeo('Introducción'), {
+  assert.deepEqual(homeSeo(), { title: 'David M. Ramos Gaona', path: '/' })
+  assert.deepEqual(tagSeo('Introducción', '/tags/introduccion/'), {
     title: 'Posts tagged: Introducción | David M. Ramos Gaona',
+    path: '/tags/introduccion/',
   })
+})
+
+test('pageSeo lleva la ruta solo si se indica (la 404 no tiene)', () => {
+  assert.deepEqual(pageSeo('Notes', '/notes/'), {
+    title: 'Notes | David M. Ramos Gaona',
+    path: '/notes/',
+  })
+  assert.equal('path' in pageSeo('404'), false)
 })
 
 test('postSeo no añade sufijo y lleva ruta y extracto', () => {

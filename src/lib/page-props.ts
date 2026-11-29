@@ -37,16 +37,18 @@ export function composeTitle(title: string): string {
 
 /** Portada: solo el título del sitio (`SEO title={config.siteTitle}`). */
 export function homeSeo(): SeoProps {
-  return { title: siteConfig.siteTitle }
+  return { title: siteConfig.siteTitle, path: '/' }
 }
 
 /** Páginas con título compuesto y descripción por defecto del sitio. */
-export function pageSeo(title: string): SeoProps {
-  return { title: composeTitle(title) }
+export function pageSeo(title: string, path?: string): SeoProps {
+  return path === undefined
+    ? { title: composeTitle(title) }
+    : { title: composeTitle(title), path }
 }
 
-export function tagSeo(tag: string): SeoProps {
-  return pageSeo(`Posts tagged: ${tag}`)
+export function tagSeo(tag: string, path: string): SeoProps {
+  return pageSeo(`Posts tagged: ${tag}`, path)
 }
 
 /** Post: título sin sufijo y extracto autogenerado como descripción. */

@@ -28,6 +28,18 @@ describe('buildSeo', () => {
     assert.equal(data.description, 'D')
   })
 
+  it('canonical: host más ruta de la página; sin ruta no hay canonical', () => {
+    assert.equal(
+      buildSeo(site, { path: '/blog/' }).canonical,
+      'https://example.test/blog/'
+    )
+    assert.equal(buildSeo(site, {}).canonical, undefined)
+    assert.equal(
+      buildSeo(site, { post: { title: 'X', path: '/x/' } }).canonical,
+      'https://example.test/x/'
+    )
+  })
+
   it('post: título sin sufijo, extracto, og:url del post y tres JSON-LD', () => {
     const data = buildSeo(site, {
       title: 'Ignorado | Sitio',

@@ -10,7 +10,7 @@ const page = await getPage('me')
 const { Content } = await render(page.entry)
 ---
 
-<Layout seo={pageSeo(page.title)} categories={categories}>
+<Layout seo={pageSeo(page.title, Astro.url.pathname)} categories={categories}>
   <article id={page.id}>
     <header>
       <div class="container" style="padding-bottom:0">

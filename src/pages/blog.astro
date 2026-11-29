@@ -10,7 +10,7 @@ const categories = await getSidebarCategories()
 const posts = toPostItems(await getPosts())
 ---
 
-<Layout seo={pageSeo('Artículos')} categories={categories}>
+<Layout seo={pageSeo('Artículos', Astro.url.pathname)} categories={categories}>
   <article class="blog-page">
     <header>
       <div class="container">

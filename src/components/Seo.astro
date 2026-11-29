@@ -16,6 +16,7 @@ const seo = buildSeo(siteConfig, Astro.props)
   type="application/ld+json"
   set:html={JSON.stringify(seo.jsonLd)}
 ></script>
+{seo.canonical && <link rel="canonical" href={seo.canonical} />}
 <meta property="og:url" content={seo.ogUrl} />
 {seo.isPost && <meta property="og:type" content="article" />}
 <meta property="og:title" content={seo.title} />
