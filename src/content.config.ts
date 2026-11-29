@@ -6,9 +6,11 @@ const base = {
   title: z.string(),
   date: z.coerce.date(),
   description: z.string().optional(),
-  // Admitidos por compatibilidad con el frontmatter existente; no se usan.
+  // Admitido por compatibilidad con el frontmatter existente; no se usa.
   excerpt: z.string().optional(),
-  thumbnail: z.string().nullish(),
+  // `thumbnail` ya no forma parte del esquema: sus rutas (`../thumbnails/...`)
+  // no existen en el repositorio de contenido. Los documentos que aún lo
+  // declaran no fallan, porque el esquema descarta las claves desconocidas.
 }
 
 const loader = (dir: string) =>
