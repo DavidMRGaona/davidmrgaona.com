@@ -27,7 +27,7 @@ RUN npm run build
 RUN node scripts/redirects-to-nginx.ts public/_redirects /tmp/redirects.conf
 
 # Archivos de configuración de la plataforma anterior: no deben servirse.
-RUN rm -f dist/_redirects dist/_headers
+RUN rm -f dist/_redirects
 
 # --- Etapa final: nginx sin privilegios ------------------------------------
 # nginx-unprivileged (mantenida por el equipo de nginx) corre como UID 101 y
