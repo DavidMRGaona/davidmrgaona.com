@@ -1,0 +1,96 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getSidebarCategories } from '../lib/layout-data.ts'
+import { pageSeo } from '../lib/page-props.ts'
+
+const categories = await getSidebarCategories()
+const description =
+  'Qué datos trata este sitio y con qué servicios de terceros contacta tu navegador.'
+// Partes de la dirección: `mailto.ts` compone el `href` en el cliente.
+const mail = { 'data-user': 'hello', 'data-domain': 'davidmrgaona.com' }
+---
+
+<Layout
+  seo={pageSeo('Privacidad', Astro.url.pathname, description)}
+  categories={categories}
+>
+  <article id="privacy">
+    <header>
+      <div class="container" style="padding-bottom:0">
+        <h1>Privacidad</h1>
+        <p class="description">{description}</p>
+      </div>
+    </header>
+
+    <section class="container">
+      <p>
+        Esta web no tiene publicidad, no crea perfiles de visitantes ni vende
+        datos. Aquí te cuento qué pasa cuando la visitas.
+      </p>
+
+      <h2>Estadísticas de visitas</h2>
+      <p>
+        Uso Umami, una analítica web sin cookies que alojo yo mismo. Cuenta las
+        visitas de forma agregada: la página visitada, de dónde vienes, tu
+        navegador, tu sistema, el tipo de dispositivo, el idioma del navegador,
+        el tamaño de pantalla y una ubicación aproximada. No guarda tu dirección
+        IP en el registro de visitas ni los parámetros de la URL, y no registra
+        nada si tu navegador envía la señal «No rastrear». Según su
+        documentación, esto reduce el rastro pero no garantiza un anonimato
+        absoluto. Lo que escribes en el buscador del sitio no sale de tu
+        navegador.
+      </p>
+
+      <h2>Datos en tu navegador</h2>
+      <p>
+        Guardo tus preferencias (tema, color y estado de la barra lateral) en el
+        almacenamiento de tu navegador, no en cookies, y no se envían a ningún
+        servidor. Como no uso cookies propias, no hay banner de cookies.
+      </p>
+
+      <h2>Servicios de terceros</h2>
+      <p>
+        Tu navegador contacta directamente con estos servicios, que reciben tu
+        dirección IP y los datos habituales de una petición:
+      </p>
+      <ul>
+        <li>
+          <strong>Google Fonts</strong>: en todas las páginas, para cargar las
+          tipografías.
+        </li>
+        <li>
+          <strong>API de GitHub</strong>: en la portada y en Proyectos, para
+          mostrar seguidores y estrellas.
+        </li>
+        <li>
+          <strong>Utterances</strong>: en los artículos del blog, para los
+          comentarios. Si comentas, lo haces con tu cuenta de GitHub y se rige
+          por sus condiciones.
+        </li>
+      </ul>
+
+      <h2>Alojamiento</h2>
+      <p>
+        La web se sirve a través de Cloudflare y se aloja en Netlify. Como
+        cualquier servidor, pueden registrar datos técnicos de las peticiones.
+      </p>
+
+      <h2>Contacto</h2>
+      <p>
+        Si tienes dudas,{' '}
+        <a href="/me/" {...mail}>
+          escríbeme
+        </a>
+        .
+      </p>
+
+      <p>
+        <em>Última actualización: 30 de noviembre de 2026.</em>
+      </p>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  import '../scripts/mailto.ts'
+</script>

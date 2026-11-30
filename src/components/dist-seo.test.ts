@@ -26,7 +26,7 @@ const attr = (html: string, tag: RegExp): string | undefined =>
 describe('canonical y og:url en dist', { skip: !fs.existsSync(dist) }, () => {
   it('cada página usa su propia URL, con host canónico y barra final', () => {
     const files = pages(dist)
-    assert.ok(files.length >= 47, `solo ${files.length} páginas`)
+    assert.ok(files.length >= 48, `solo ${files.length} páginas`)
     for (const file of files) {
       const html = fs.readFileSync(file, 'utf8')
       const route = `/${path.relative(dist, path.dirname(file)).split(path.sep).join('/')}/`
@@ -56,7 +56,7 @@ describe('canonical y og:url en dist', { skip: !fs.existsSync(dist) }, () => {
     const { scriptUrl, websiteId, domain } = siteConfig.analytics
     const tag = `<script defer src="${scriptUrl}" data-website-id="${websiteId}" data-domains="${domain}" data-do-not-track="true" data-exclude-search="true"></script>`
     const files = [...pages(dist), path.join(dist, '404.html')]
-    assert.ok(files.length >= 48, `solo ${files.length} páginas`)
+    assert.ok(files.length >= 49, `solo ${files.length} páginas`)
     for (const file of files) {
       const html = fs.readFileSync(file, 'utf8')
       const scripts =

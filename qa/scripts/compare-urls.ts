@@ -60,7 +60,9 @@ for (const row of urls.filter((u) => u.kind === 'page')) {
 const notFoundRow = urls.find((u) => u.url === '/404.html')
 
 const missingPages = [...expectedPages].filter((u) => !distPages.has(u))
-const extraPages = [...distPages].filter((u) => !expectedPages.has(u))
+// Páginas añadidas después de la migración: no existían en la referencia.
+const addedPages = new Set(['/privacy/'])
+const extraPages = [...distPages].filter((u) => !expectedPages.has(u) && !addedPages.has(u))
 const assets = urls.filter((u) => u.kind === 'asset').map((u) => u.url)
 const missingAssets = assets.filter((u) => !distFiles.has(u))
 const required = ['/rss.xml', '/sitemap-index.xml', '/sitemap-0.xml', '/manifest.webmanifest', '/favicon-32x32.png', '/robots.txt']
