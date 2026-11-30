@@ -42,9 +42,10 @@ test('parseRepos tolera respuestas que no son una lista', () => {
 test('findRepo busca por nombre exacto', () => {
   const repos = parseRepos([
     { name: 'davidmrgaona.com', stargazers_count: 42 },
-    { name: 'my-blockchain', stargazers_count: 7 },
+    { name: 'GuildForge', stargazers_count: 7 },
   ])
-  assert.equal(findRepo(repos, 'my-blockchain')?.stars, 7)
+  assert.equal(findRepo(repos, 'GuildForge')?.stars, 7)
+  assert.equal(findRepo(repos, 'guildforge'), undefined)
   assert.equal(findRepo(repos, 'otro'), undefined)
 })
 

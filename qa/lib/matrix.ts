@@ -218,7 +218,10 @@ export const REDIRECT_PROBE_PATHS = [
 export const GITHUB_USER = { followers: 1234 }
 export const GITHUB_REPOS = [
   { name: 'davidmrgaona.com', stargazers_count: 42 },
-  { name: 'my-blockchain', stargazers_count: 7 },
+  { name: 'GuildForge', stargazers_count: 7 },
+  { name: 'guildforge-game-tables', stargazers_count: 15 },
+  { name: 'guildforge-tournaments', stargazers_count: 23 },
+  { name: 'glosa', stargazers_count: 156 },
 ]
 
 /** Terceros bloqueados (analítica, consentimiento y comentarios). */
