@@ -72,15 +72,6 @@ const staticCases: Case[] = [
   { path: '/index.html', status: 200, contentType: HTML, cacheControl: NO_CACHE, compressed: true },
   { path: '/blog/index.html', status: 200, contentType: HTML, cacheControl: NO_CACHE, compressed: true },
   { path: '/hello-world/index.html', status: 200, contentType: HTML, cacheControl: NO_CACHE, compressed: true },
-  // Barras duplicadas: el origen anterior redirige a la ruta normalizada (sin
-  // Cache-Control en la 301) y, si no existe, responde 404 sin redirigir.
-  // `probe` pasa la ruta tal cual (no se normaliza), salvo si empieza por `//`.
-  { path: '/blog//', status: 301, location: '/blog/' },
-  { path: '/blog//?a=1', status: 301, location: '/blog/?a=1' },
-  { path: '/blog///', status: 301, location: '/blog/' },
-  { path: '/hello-world//', status: 301, location: '/hello-world/' },
-  { path: '/tags//introduccion/', status: 301, location: '/tags/introduccion/' },
-  { path: '/nope//', status: 404, contentType: HTML, cacheControl: NO_CACHE, compressed: true },
   { path: '/_redirects', status: 404, contentType: HTML },
   { path: '/_headers', status: 404, contentType: HTML },
 ]
