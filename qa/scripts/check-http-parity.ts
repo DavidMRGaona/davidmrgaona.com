@@ -8,9 +8,19 @@
  * Funciona contra el contenedor local y, más adelante, contra el despliegue real.
  *
  * Uso:
- *   tsx scripts/check-http-parity.ts <urlBase> [--reference <urlBase>] [--json]
+ *   tsx scripts/check-http-parity.ts <urlBase> [--reference <urlBase>] [--domain <dominio>] [--json]
  *     --reference  además compara cada ruta con ese otro origen y lista las diferencias
+ *     --domain     dominio sin `www` para los casos de www (por defecto davidmrgaona.com);
+ *                  solo se usa con una urlBase local
  *     --json       vuelca lo medido (estado, location, tipo, caché, compresión) como JSON
+ *
+ * Casos de www (raíz, ruta con query, ruta sin barra, ruta inexistente): se espera
+ * 301 absoluto a https://<dominio><ruta y query originales> y sin Cache-Control.
+ *   - urlBase local (localhost, 127.0.0.1 o [::1]): se pide a esa URL con la cabecera
+ *     `Host: www.<dominio>` (fetch de Node no deja fijarla, por eso se usa node:http).
+ *   - cualquier otra urlBase (p. ej. https://davidmrgaona.com): se pide directamente
+ *     https://www.<host de la urlBase>; --domain se ignora.
+ * Los casos de www no se comparan con --reference: son la referencia en sí.
  * Sale con código 1 si hay algún fallo.
  */
 import fs from 'node:fs'
@@ -67,17 +77,19 @@ const staticCases: Case[] = [
 ]
 
 const argv = process.argv.slice(2)
+const VALUE_FLAGS = ['--reference', '--domain']
 const flag = (name: string): string | undefined => {
   const i = argv.indexOf(name)
   return i >= 0 ? argv[i + 1] : undefined
 }
-const base = argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--reference')
+const base = argv.find((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(argv[i - 1] ?? ''))
 if (!base) {
-  console.error('Uso: tsx scripts/check-http-parity.ts <urlBase> [--reference <urlBase>] [--json]')
+  console.error('Uso: tsx scripts/check-http-parity.ts <urlBase> [--reference <urlBase>] [--domain <dominio>] [--json]')
   process.exit(2)
 }
 const baseUrl = new URL(base)
 const referenceArg = flag('--reference')
+const wwwDomain = flag('--domain') ?? 'davidmrgaona.com'
 const asJson = argv.includes('--json')
 
 interface Measured {
@@ -90,13 +102,25 @@ interface Measured {
 }
 
 /** GET sin seguir redirecciones ni descomprimir: lo que ve un cliente tal cual. */
-function probe(origin: URL, route: string, acceptEncoding = 'gzip, br'): Promise<{ measured: Measured; body: string }> {
+function probe(
+  origin: URL,
+  route: string,
+  acceptEncoding = 'gzip, br',
+  hostHeader?: string
+): Promise<{ measured: Measured; body: string }> {
   const url = new URL(route, origin)
   const client = url.protocol === 'https:' ? https : http
   return new Promise((resolve, reject) => {
     const req = client.request(
       url,
-      { method: 'GET', headers: { 'accept-encoding': acceptEncoding, 'user-agent': 'http-parity-check' } },
+      {
+        method: 'GET',
+        headers: {
+          'accept-encoding': acceptEncoding,
+          'user-agent': 'http-parity-check',
+          ...(hostHeader ? { host: hostHeader } : {}),
+        },
+      },
       (res) => {
         const chunks: Buffer[] = []
         res.on('data', (c: Buffer) => chunks.push(c))
@@ -214,6 +238,23 @@ if (referenceArg) {
       if (a[key] !== b[key]) diffs.push(`${row.path}: ${key} ${String(a[key])} (base) vs ${String(b[key])} (referencia)`)
     }
   }
+}
+
+// --- Casos de www -----------------------------------------------------------
+const wwwRoutes = ['/', '/blog/?a=1', '/blog', '/nope/']
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)
+const apexDomain = isLocal ? wwwDomain : baseUrl.hostname
+for (const route of wwwRoutes) {
+  const { measured: m } = isLocal
+    ? await probe(baseUrl, route, 'gzip, br', `www.${apexDomain}`)
+    : await probe(new URL(`${baseUrl.protocol}//www.${apexDomain}${baseUrl.port ? `:${baseUrl.port}` : ''}`), route)
+  const expected = `https://${apexDomain}${route}`
+  const problems: string[] = []
+  if (m.status !== 301) problems.push(`estado ${m.status} (esperado 301)`)
+  if (m.location !== expected) problems.push(`Location ${m.location ?? '(ninguno)'} (esperado ${expected})`)
+  if (m.cacheControl !== undefined) problems.push(`Cache-Control ${m.cacheControl} (no debería llevar)`)
+  if (m.server !== undefined && /\d+\.\d+/.test(m.server)) problems.push(`Server revela versión: ${m.server}`)
+  rows.push({ path: `www:${route}`, measured: m, problems, warnings: [] })
 }
 
 if (asJson) {
