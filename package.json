@@ -16,7 +16,7 @@
     "check": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:unit": "node --test \"src/**/*.test.ts\"",
+    "test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "test:visual": "npm --prefix qa run check:astro"
   },
   "repository": {

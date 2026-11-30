@@ -1,0 +1,28 @@
+# Dependencias, salida de build y cachés
+node_modules
+**/node_modules
+dist
+.astro
+
+# Ocultos y de apoyo locales (el build no usa .git: el contenido llega por el
+# directorio content/, no por el historial). Se conservan los que sí usa.
+.*
+!.nvmrc
+!.npmrc
+
+# Arnés de pruebas visuales
+qa
+
+# Planes y documentos de trabajo
+/*.md
+docs
+design-artifacts
+_bmad
+_bmad-output
+
+# Secretos y entorno
+.env*
+
+# Registros y restos del sistema
+**/*.log
+.DS_Store
