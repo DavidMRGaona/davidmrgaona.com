@@ -30,7 +30,23 @@ npm run lint         # ESLint
 npm run test:unit    # unit tests
 ```
 
-The site is deployed on Netlify (`netlify.toml`) from `dist/`.
+## Deployment
+
+The `Dockerfile` builds the Astro site and serves `dist/` with an unprivileged nginx listening on port 8080. The nginx configuration lives in `deploy/nginx/`. The redirects are generated from `public/_redirects` by `scripts/redirects-to-nginx.ts`, so that file is the source of the redirect rules.
+
+The `content` submodule must be present in the build context, otherwise the build has no posts to render.
+
+```sh
+docker build -t davidmrgaona-site .
+docker run --rm -p 8080:8080 davidmrgaona-site
+```
+
+To check the HTTP behavior (status codes, redirects, content types, caching and compression) of a running instance:
+
+```sh
+cd qa
+npx tsx scripts/check-http-parity.ts http://localhost:8080
+```
 
 **Note**: The source for this site was not created to be a template or theme, but for my own use. Feel free to take whatever inspiration from it that you want, but this code was not written with the intention of being cloned and deployed. As such, I do not provide support or guidance for doing that.
 
