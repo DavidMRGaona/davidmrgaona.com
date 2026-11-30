@@ -533,7 +533,7 @@ test('projects: una llamada fallida deja .stars vacío y sin errores', async ({ 
     },
   })
   await o.page.waitForTimeout(500)
-  expect(await o.page.locator('.stars').evaluateAll((els) => els.map((e) => e.innerHTML))).toEqual(['', ''])
+  expect(await o.page.locator('.stars').evaluateAll((els) => els.map((e) => e.innerHTML))).toEqual(['', '', '', '', ''])
   expect(count(o.requests, REPOS_URL)).toBe(1)
   expect(o.pageErrors).toEqual([])
   expect(realConsoleErrors(o)).toEqual([])
@@ -554,7 +554,7 @@ test('projects: una respuesta de error (objeto) no rompe la página', async ({ b
   })
   await o.page.waitForTimeout(500)
   expect(await o.page.locator('.stars img').count()).toBe(0)
-  expect(await o.page.locator('.project').count()).toBe(2)
+  expect(await o.page.locator('.project').count()).toBe(5)
   expect(o.pageErrors).toEqual([])
 })
 
@@ -566,14 +566,14 @@ test('projects: solo se rellena el repositorio presente en la respuesta', async 
           status: 200,
           contentType: 'application/json',
           headers: { 'access-control-allow-origin': '*' },
-          body: JSON.stringify([{ name: 'my-blockchain', stargazers_count: 12345 }]),
+          body: JSON.stringify([{ name: 'GuildForge', stargazers_count: 12345 }]),
         }),
       )
     },
   })
   await expect(o.page.locator('.stars img')).toHaveCount(1)
   expect(await o.page.locator('.project[data-repo="davidmrgaona.com"] .stars').innerHTML()).toBe('')
-  expect(await o.page.locator('.project[data-repo="my-blockchain"] .stars a').textContent()).toBe(
+  expect(await o.page.locator('.project[data-repo="GuildForge"] .stars a').textContent()).toBe(
     (12345).toLocaleString(),
   )
 })
