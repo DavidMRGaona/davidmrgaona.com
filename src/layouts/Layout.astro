@@ -9,6 +9,7 @@ import '../styles/light-theme.css'
 import '../styles/autolink-headers.css'
 
 import { siteConfig } from '../config/site'
+import { analyticsAttributes } from '../lib/analytics'
 import FileHeader from '../components/FileHeader.astro'
 import Footer from '../components/Footer.astro'
 import Nav from '../components/Nav.astro'
@@ -36,6 +37,11 @@ const { seo = {}, categories = [], pathname = Astro.url.pathname } = Astro.props
 const withSidebar = hasSidebar(pathname)
 // Estado inicial de React: tema oscuro, sin `collapsed`.
 const themeClass = withSidebar ? 'theme dark' : 'theme dark no-sidebar'
+// Solo en el build (no en `astro dev`); `data-domains` evita registrar visitas
+// desde localhost, `astro preview` y los deploy previews.
+const analytics = import.meta.env.PROD
+  ? analyticsAttributes(siteConfig.analytics)
+  : null
 const appleIconSizes = [48, 72, 96, 144, 192, 256, 384, 512]
 ---
 
@@ -66,6 +72,7 @@ const appleIconSizes = [48, 72, 96, 144, 192, 256, 384, 512]
       href="/rss.xml"
     />
     <script is:inline set:html={headTheme} />
+    {analytics && <script is:inline {...analytics} />}
     <slot name="head" />
   </head>
   <body>

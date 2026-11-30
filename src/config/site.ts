@@ -17,4 +17,14 @@ export const siteConfig = {
   siteLogo: '/logo.png',
   themeColor: '#5183f5',
   feedTitle: 'David M. Ramos Gaona | RSS Feed',
+  /**
+   * Analítica web sin cookies (Umami). Todos los valores son públicos (van en
+   * el HTML). Si `scriptUrl` o `websiteId` están vacíos, no se emite el script.
+   */
+  analytics: {
+    scriptUrl: 'https://stats.davidmrgaona.com/script.js',
+    websiteId: '135d21cb-cb50-4abb-9123-8338186319c8',
+    /** Único dominio que registra visitas (no localhost ni previews). */
+    domain: 'davidmrgaona.com',
+  },
 } as const
