@@ -249,6 +249,16 @@ test.describe('tema', () => {
     expect(await page.locator('footer.footer img[data-light-src]').count()).toBe(1)
   })
 
+  test('en el pie, Privacidad se abre en la misma pestaña y RSS en una nueva', async ({ openPage }) => {
+    const page = await openPage(ME, { theme: null })
+    const privacy = page.locator('footer.footer a[href="/privacy/"]')
+    expect(await privacy.getAttribute('target')).toBeNull()
+    expect(await privacy.getAttribute('rel')).toBeNull()
+    const rss = page.locator('footer.footer a[href="/rss.xml"]')
+    expect(await rss.getAttribute('target')).toBe('_blank')
+    expect(await rss.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
   for (const theme of ['light', 'dark'] as const) {
     test(`el tema ${theme} guardado persiste tras recargar y tras navegar`, async ({ openPage }) => {
       const page = await openPage(ME, { theme })

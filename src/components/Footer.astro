@@ -4,8 +4,8 @@ import astroLight from '../assets/astro-light-bg.png'
 import github from '../assets/nav-github.png'
 
 const internalLinks = [
-  { url: '/rss.xml', label: 'RSS' },
-  { url: '/privacy/', label: 'Privacidad' },
+  { url: '/rss.xml', label: 'RSS', newTab: true },
+  { url: '/privacy/', label: 'Privacidad', newTab: false },
 ]
 const madeWithLinks = [
   {
@@ -23,7 +23,12 @@ const madeWithLinks = [
     <nav>
       <span class="desktop-only">Hecho por David M. Ramos</span>
       {internalLinks.map((link) => (
-        <a href={link.url} target="_blank" rel="noopener noreferrer">
+        <a
+          href={link.url}
+          {...(link.newTab
+            ? { target: '_blank', rel: 'noopener noreferrer' }
+            : {})}
+        >
           {link.label}
         </a>
       ))}
